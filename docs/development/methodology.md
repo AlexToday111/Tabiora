@@ -84,7 +84,3 @@ The records below show how the team would document a requirements discussion and
 For waiter-call testing, record the context against UC-04/UC-05, FR-014, NFR-006, and D-11. Test WAITER-only, MANAGER-only, both roles in one restaurant, and different assignments elsewhere. Keep P-STAFF proposed pending approval. Update backlog items for scoped authorization, acknowledgement, and denial tests with criteria and evidence. Select ready items in Sprint Planning and re-test in the increment.
 
 For abandoned checkout, update UC-03/P-PAY and add expiry and reconciliation tests. Keep the deadline open under Q-29/D-04. Prototype evidence informs backlog ordering. Recorded MoSCoW priorities and service targets require their own decisions.
-
-## Deliverables and constraints
-
-The repository contains the specification, models, and decision register. Prototypes, feedback, backlogs, and test evidence are planned. The implementation stack and delivery tooling remain open. [Implementation and Testing Plan](implementation-testing.md) · [Deployment and release gates](../architecture/deployment-operational-view.md#staging-release-gates). Scrum terminology follows [The Scrum Guide (2020)](https://drive.google.com/file/d/1jWeLbegvTP-cHNotmto2tx4bhxrGMC9h/view?usp=drivesdk) from the course document library.
