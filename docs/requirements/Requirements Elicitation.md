@@ -92,19 +92,19 @@
 
 ## Security
 
-| ID | Revised question (Open) | Original / notes | Who should answer | Decision needed |
-| --- | --- | --- | --- | --- |
-| Q-33c | Which menu, table-availability, and waiter-call actions require explicit authorization? | Also stakeholder/operation; security-relevant | Restaurant manager + security/compliance | D-11 |
-| Q-47 | How long should customer activity and preference information be retained, and who may access it? | Security/privacy relevant | Security/compliance + product owner | D-09 |
-| Q-48 | Who should investigate a payment whose outcome is still unknown? | Financial/security ownership | Operations lead + payment provider contact | D-04 |
+| ID | Revised question (Open) | Original / notes | Who should answer | Decision needed | Answers |
+| --- | --- | --- | --- | --- | --- |
+| Q-33c | Which menu, table-availability, and waiter-call actions require explicit authorization? | Also stakeholder/operation; security-relevant | Restaurant manager + security/compliance | D-11 | --- |
+| Q-47 | How long should customer activity and preference information be retained, and who may access it? | Security/privacy relevant | Security/compliance + product owner | D-09 | --- |
+| Q-48 | Who should investigate a payment whose outcome is still unknown? | Financial/security ownership | Operations lead + payment provider contact | D-04 | --- |
 
 ## Operation
 
-| ID | Revised question (Open) | Original / notes | Who should answer | Decision needed |
-| --- | --- | --- | --- | --- |
-| Q-31 | How should a received payment be handled after the visit or order is no longer valid? | Q-31 | Restaurant manager + payment provider | D-04 |
-| Q-32 | Under what circumstances should a payment be refunded? | Q-32; related to Q-19 but distinct | Restaurant owner/operator + payment provider | D-04 |
-| Q-36 | What evidence is acceptable to confirm that a customer is on premises for a waiter call or bill payment? | Q-36 rephrased to avoid prematurely prescribing mechanism | Restaurant manager + security/compliance | D-07 |
-| Q-44 | When may scheduled maintenance interrupt service? | Q-44 | Operations lead | D-08 |
-| Q-48 | Who should investigate a payment whose outcome is still unknown? | Also listed under security/stakeholders | Operations lead + payment provider contact | D-04 |
+| ID | Revised question (Open) | Original / notes | Who should answer | Decision needed | Answers |
+| --- | --- | --- | --- | --- | --- |
+| Q-31 | How should a received payment be handled after the visit or order is no longer valid? | Q-31 | Restaurant manager + payment provider | D-04 | --- |
+| Q-32 | Under what circumstances should a payment be refunded? | Q-32; related to Q-19 but distinct | Restaurant owner/operator + payment provider | D-04 | --- |
+| Q-36 | What evidence is acceptable to confirm that a customer is on premises for a waiter call or bill payment? | Q-36 rephrased to avoid prematurely prescribing mechanism | Restaurant manager + security/compliance | D-07 | --- |
+| Q-44 | When may scheduled maintenance interrupt service? | Q-44 | Operations lead | D-08 | --- |
+| Q-48 | Who should investigate a payment whose outcome is still unknown? | Also listed under security/stakeholders | Operations lead + payment provider contact | D-04 | --- |
 
