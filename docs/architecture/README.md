@@ -16,15 +16,15 @@ Start with the [Architecture Baseline v1.1](architecture-baseline.md) and [Archi
 
 ## Diagram index
 
-Each diagram has one editable source and one PNG export.
+Each diagram has one editable source and one PNG export. PNGs remain previous-revision assets pending regeneration; use editable sources as current.
 
 | View | Current diagram | Main traceability |
 | --- | --- | --- |
 | Logical architecture | [Architecture Map](architecture-map.md) | FR-001–FR-014, NFR-002, NFR-004–NFR-006, NFR-008, AC-001–AC-006, ADR-001, ADR-002 |
 | Use cases | [General](../requirements/use-cases.md#general-use-case-diagram) | FR-001–FR-026; AC-001, AC-005 |
 | Use cases | [Customer](../requirements/use-cases.md#customer-use-case-diagram) | FR-001–FR-011, FR-015–FR-026 |
-| Use cases | [Waiter](../requirements/use-cases.md#waiter-use-case-diagram) | FR-013–FR-014; P-STAFF/P-CALL |
-| Use cases | [Manager](../requirements/use-cases.md#manager-use-case-diagram) | FR-012–FR-013; NFR-006; P-STAFF |
+| Use cases | [Manager service-call focus](../requirements/use-cases.md#manager-service-call-use-case-diagram) | FR-013–FR-014; P-STAFF/P-CALL |
+| Use cases | [Manager](../requirements/use-cases.md#manager-use-case-diagram) | FR-012–FR-014; NFR-006; P-STAFF |
 | Classes | [General domain](class-diagram.md#general-domain-model) | Core visit entities; FR-017–FR-019 remain Should Have |
 | Classes | [Booking/reservation](class-diagram.md#booking-and-reservation) | FR-004–FR-005, FR-009, FR-020; NFR-004 |
 | Classes | [Ordering/payment](class-diagram.md#ordering-and-payment) | FR-006–FR-009; AC-002, AC-005–AC-006 |

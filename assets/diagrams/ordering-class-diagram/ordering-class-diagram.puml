@@ -67,12 +67,13 @@ enum RefundStatus <<enumeration>> #FFF0D2 {
  UNKNOWN
 }
 class RefundService <<application service>> #E1F2E7 {
- +requestRefund(attemptId, amount, reason)
+ +requestRefund(attemptId, amount, reason, authorizationContext)
  +handleVerifiedRefundResult(event)
  +reconcileRefund(refundId)
 }
 enum PreOrderStatus <<enumeration>> #FFF0D2 {
  DRAFT
+ CONFIRMED_UNPAID
  AWAITING_PAYMENT
  PAID
  CANCELLED
@@ -94,6 +95,7 @@ class OrderService <<application service>> #E1F2E7 {
  +createPreOrder(reservationId, readyAt)
  +addItem(orderId, itemId, quantity)
  +quote(orderId)
+ +confirmUnpaid(orderId): FulfilmentDecision
  +markAwaitingPayment(orderId)
  +acceptPaidOrder(orderId, attemptId): FulfilmentDecision
  +cancelUnpaid(orderId)
@@ -133,6 +135,7 @@ RefundService ..> Payment
 RefundService ..> PaymentProviderPort
 note right of Refund
   Only verified successful payments are refundable.
+  Manual requests require ISSUE_REFUND.
   Successful and unresolved refunds must not
   exceed the original payment amount.
 end note

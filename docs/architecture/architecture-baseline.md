@@ -6,7 +6,7 @@
 
 Tabiora coordinates discovery, booking, pre-orders, payments, and waiter calls through the Customer App and Staff Interface. The Payment Provider supplies verifiable financial outcomes, the Restaurant/POS exchanges agreed information, and the staff endpoint provides notification receipt evidence. The restaurant handles seating, preparation, and service. [Architecture Map](architecture-map.md)
 
-FR-001–FR-014 retain product Must Have priority. Q-12/Q-13 place discovery, reservation and pre-order (without mandatory online prepayment) in release 1, and online prepayments, bill payment and waiter assistance in release 2. A confirmed release-1 pre-order must be deliverable without a successful online Payment; the exact restaurant acceptance and unpaid-order state transition require synchronization with the lifecycle and interaction models. In release 2, when online payment is required, only eligible verified paid orders are handed off as paid. Prototype scope leaves priorities intact. [FRs and acceptance checks](../requirements/functional-requirements.md) · [NFRs](../requirements/non-functional-requirements.md) · [ACs](../requirements/architectural-constraints.md) · [Use cases](../requirements/use-cases.md) · [P-/D-IDs](../requirements/open-questions.md)
+FR-001–FR-014 retain product Must Have priority. Q-12/Q-13 place discovery, reservation and pre-order (without mandatory online prepayment) in release 1, and online prepayments, bill payment and waiter assistance in release 2. A confirmed release-1 pre-order must be deliverable without a successful online Payment; the proposed CONFIRMED_UNPAID state represents eligible accepted orders without payment; exact acceptance and cancellation semantics remain open. In release 2, when online payment is required, only eligible verified paid orders are handed off as paid. Prototype scope leaves priorities intact. [FRs and acceptance checks](../requirements/functional-requirements.md) · [NFRs](../requirements/non-functional-requirements.md) · [ACs](../requirements/architectural-constraints.md) · [Use cases](../requirements/use-cases.md) · [P-/D-IDs](../requirements/open-questions.md)
 
 The pilot proposes one Spring Boot modular backend deployable, PostgreSQL, a separate HTTPS web tier and background outbox/reconciliation processing, carried forward from Google Docs §6.5/6.7. [Deployment rationale](deployment-operational-view.md#why-a-modular-monolith-for-the-pilot)
 
@@ -18,7 +18,7 @@ The pilot proposes one Spring Boot modular backend deployable, PostgreSQL, a sep
 | `CONFLICT` means an overlap prevented the commit. `INVALID` means the input failed validation. `SOURCE_UNAVAILABLE` means Tabiora cannot obtain an authoritative result. `PENDING_CONFIRMATION` denotes a manual request awaiting approval; `REJECTED` denotes manager denial. An uncertain authority result leaves confirmation unestablished and is reconciled by stable request ID. | FR-005, NFR-004, UC-02, [ADR-001](adr/adr-001-authoritative-booking.md) |
 | Only a verified provider result establishes payment success. Timeout yields `UNKNOWN`; reconcile existing attempt before another charge. A separate Refund records verified refund outcomes; authorized or policy-driven refunds reserve refundable balance atomically and never regress Payment.SUCCEEDED. | FR-008, NFR-005, NFR-008, AC-002, UC-03 |
 | `DELIVERED` requires agreed restaurant acknowledgement. Handoff remains separate from the reservation and payment outcomes. | FR-009, AC-005–AC-006, P-INTEGRATION |
-| Each staff action checks active restaurant membership and explicit Permission. WAITER and MANAGER remain independently assignable labels. Anonymous access exposes table availability only. Verified active-visit QR or manual fallback gates waiter calls and bill payments; manager receives initial/repeat notification. Endpoint receipt and human acknowledgement remain distinct. | FR-010, FR-012–FR-014, NFR-002, NFR-006, AC-004, UC-04–UC-05 |
+| Each staff action checks active restaurant membership and explicit Permission. Manager is the only employee type; no StaffRole enum or separate Waiter actor. Anonymous access exposes table availability only. Verified active-visit QR or manual fallback gates waiter calls and bill payments; manager receives initial/repeat notification. Endpoint receipt and human acknowledgement remain distinct. | FR-010, FR-012–FR-014, NFR-002, NFR-006, AC-004, UC-04–UC-05 |
 
 Canonical [states and transitions](../requirements/functional-requirements.md#proposed-lifecycle-model) and [staff permissions](../requirements/functional-requirements.md#proposed-staff-permissions) are in the functional requirements.
 
@@ -33,7 +33,7 @@ Canonical [states and transitions](../requirements/functional-requirements.md#pr
 | D-06 | Restaurant acknowledgement, retry limits, and escalation |
 | D-07 | QR/manual verification and manager-first routing recorded; token/security, re-notification and escalation intervals proposed |
 | D-08 | Q-06–09/Q-39–45 workload and targets recorded; exact test/measurement conditions and infrastructure evidence open |
-| D-11 | Role and Permission model selected; grants, identity and assignment audit remain open |
+| D-11 | Unified Manager and Permission model selected; grants, identity and assignment audit remain open |
 
 ## Consolidation sources and precedence
 

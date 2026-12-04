@@ -1,6 +1,6 @@
 # Tabiora Diagram Assets
 
-Each maintained diagram has one directory, one editable source, and one PNG with matching lowercase kebab-case names.
+Each maintained diagram has one directory, one editable source, and one PNG with matching lowercase kebab-case names. Sources revised for unified Manager; PNG exports remain stale until rendered and visually verified.
 
 ## Files
 
@@ -17,7 +17,7 @@ Each maintained diagram has one directory, one editable source, and one PNG with
 | Customer use cases | [puml](use-case-customer/use-case-customer.puml) | [PNG](use-case-customer/use-case-customer.png) |
 | General use cases | [puml](use-case-general/use-case-general.puml) | [PNG](use-case-general/use-case-general.png) |
 | Manager use cases | [puml](use-case-manager/use-case-manager.puml) | [PNG](use-case-manager/use-case-manager.png) |
-| Waiter use cases | [puml](use-case-waiter/use-case-waiter.puml) | [PNG](use-case-waiter/use-case-waiter.png) |
+| Manager service-call focus (legacy path) | [puml](use-case-waiter/use-case-waiter.puml) | [PNG](use-case-waiter/use-case-waiter.png) |
 | Waiter-call sequence | [puml](waiter-call-sequence/waiter-call-sequence.puml) | [PNG](waiter-call-sequence/waiter-call-sequence.png) |
 
 ### State diagrams

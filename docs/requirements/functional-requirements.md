@@ -110,7 +110,7 @@ These lifecycle rules are **proposed**. See the [decision register](open-questio
 | --- | --- | --- |
 | P-BOOK | Reservation: PENDING_CONFIRMATION, CONFIRMED, REJECTED, CANCELLED, EXPIRED | Manual requests await authorized manager approval; automatic mode requests POS confirmation. Only an authoritative atomic commit creates CONFIRMED independently of prepayment. Rejection does not cancel an existing confirmed booking. Cancellation is a separate authorized visit operation, not an effect of leaving checkout. At the booked interval's end, CONFIRMED becomes EXPIRED. Only a CONFIRMED reservation within its finite interval blocks that table. |
 | P-BOOK | ReservationChangeRequest: PENDING_CONFIRMATION, APPLIED, REJECTED | Late changes require approval; authority revalidates atomically and preserves original until commit. |
-| P-PAY | PreOrder: DRAFT, AWAITING_PAYMENT, PAID, CANCELLED, EXPIRED, REVIEW_REQUIRED | DRAFT contains selected items; a valid quote is required to initiate payment. Initiation produces AWAITING_PAYMENT. Verified success produces PAID only while the order and reservation remain eligible; otherwise REVIEW_REQUIRED. Unpaid cancellation/expiry is allowed only when no attempt is unresolved and none succeeded. |
+| P-PAY | PreOrder: DRAFT, CONFIRMED_UNPAID, AWAITING_PAYMENT, PAID, CANCELLED, EXPIRED, REVIEW_REQUIRED | DRAFT contains selected items; a valid quote is required to initiate payment. If online prepayment is not required, eligible accepted order produces CONFIRMED_UNPAID without a Payment; handoff is allowed. Initiation produces AWAITING_PAYMENT. Verified success produces PAID only while the order and reservation remain eligible; otherwise REVIEW_REQUIRED. Unpaid cancellation/expiry is allowed only when no attempt is unresolved and none succeeded. |
 | P-PAY | Payment: INITIATED, SUCCEEDED, FAILED, UNKNOWN | A payment record exists only after initiation. Verified results establish SUCCEEDED or FAILED. Missing/untrusted/non-final results become UNKNOWN; reconciliation resolves them. A browser exit is not a verified payment rejection or provider cancellation. |
 | P-PAY | Refund: REQUESTED, PROCESSING, SUCCEEDED, FAILED, UNKNOWN | Separate record against verified successful payment; provider verifies outcome. Successful and unresolved refunds must not exceed original amount; reconcile UNKNOWN before retry. Partial refunds are a project design choice. |
 | P-INTEGRATION | DeliveryStatus: PENDING, DELIVERED, FAILED | Restaurant acknowledgement establishes DELIVERED. Handoff failure is separate from reservation/payment status; recover using the same reference. |
@@ -141,19 +141,23 @@ Initiation checks eligibility and registers the attempt together. Cancellation a
 
 P-STAFF is a least-privilege proposal supporting FR-012–FR-014 and NFR-006. All staff operations are scoped to the staff member's authorized restaurant; customer operations are scoped to the customer's own visit in the prototype. Authentication/authorization for restaurant management is mandatory (NFR-006); the identity mechanism and detailed role assignment remain TBD.
 
-| Action | Customer | WAITER role | MANAGER role |
-| --- | --- | --- | --- |
-| Create a booking/pre-order; initiate own payment or waiter call | Own visit | No | No |
-| View relevant incoming pre-orders | Own order | Assigned restaurant/service context | Authorized restaurant |
-| View/manage reservations and pre-orders | Own records; modifications remain Should Have | Pre-order read only as above; no management | Authorized restaurant; exact management transitions TBD |
-| Manage table availability | No | No | Proposed; authority rules D-02 |
-| Receive, acknowledge, resolve calls | Initiate own call | With explicit permission within authorized restaurant | Initial and repeat recipient; handling requires explicit permission |
-| Edit menu information | No | No | With permission; non-POS-owned information only |
-| Initiate eligible refunds | No | No by role alone | With ISSUE_REFUND permission and applicable policy |
-| Blacklist customers or change provider payment results | No | No | No |
+| Action | Customer | Manager permission |
+| --- | --- | --- |
+| View public availability | Public projection only | Public projection only |
+| Create booking/pre-order; own payment or call | Own authorized visit | No by employee status alone |
+| View reservation details | Own records | VIEW_RESERVATIONS |
+| Manage or approve reservations | Own permitted changes | MANAGE_RESERVATIONS / CONFIRM_RESERVATION |
+| View / manage pre-orders | Own order | VIEW_PREORDERS / MANAGE_PREORDERS |
+| Manage availability | No | MANAGE_AVAILABILITY |
+| Receive waiter calls | Initiate own call | RECEIVE_WAITER_CALL |
+| Acknowledge and resolve | No | HANDLE_WAITER_CALL |
+| Edit non-POS menu information | No | MANAGE_MENU |
+| Initiate eligible refund | No | ISSUE_REFUND |
+| Manage employee grants | No | MANAGE_STAFF_PERMISSIONS |
+| Blacklist customers or edit provider results | No | No |
 
-Role matrix describes responsibilities, not automatic grants. Each action checks explicit Permission; public availability is not individual booking access. Exact refund amounts, preparation transitions and permission grants remain design work.
+Manager is the sole employee type; each action checks the explicit permission within the active restaurant membership. Default grants, grant delegation and identity remain design work. Restaurant workflows without table-service duties need not grant service-call permissions. This does not change initial target restaurant scope.
 
 ### Multiple responsibilities per employee
 
-P-STAFF assigns WAITER and MANAGER independently per restaurant membership. A dual-role member can use both roles' permissions in that restaurant. Each request checks active membership and required Permission. Roles and permissions at another restaurant confer no access. No automatic role inheritance. Default grants and identity mechanism remain open in D-11.
+P-STAFF defines one Manager membership per User and restaurant, with a restaurant-scoped Set of Permission values. There is no separate Waiter actor, employee subclass or StaffRole enum. The same person may have different permissions at different restaurants; no grant crosses restaurant boundaries. Default grants and identity mechanism remain open in D-11.

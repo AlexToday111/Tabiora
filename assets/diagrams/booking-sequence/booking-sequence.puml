@@ -9,8 +9,9 @@ hide empty members
 
 autonumber
 actor Customer
+actor Manager
 participant "BookingService" as Booking
-participant "BookingAuthority\n(logical authority)" as Authority
+participant "BookingAuthority\n(POS / designated authority)" as Authority
 participant "POSIntegration" as POS
 Customer -> Booking : checkAvailability(tableId, start, end, guestCount)
 Booking -> Authority : checkAvailability(tableId, start, end, guestCount)
@@ -19,8 +20,21 @@ Booking --> Customer : available / table unavailable / INVALID / SOURCE_UNAVAILA
 ||20||
 alt Preview available and customer confirms
  Customer -> Booking : createBooking(customerId, tableId, start, end, guestCount)
+ alt MANUAL mode
+  Booking --> Customer : PENDING_CONFIRMATION + request reference
+  Manager -> Booking : approve or reject request
+  Booking -> Booking : check membership + CONFIRM_RESERVATION
+  alt Rejected or unauthorized
+   Booking --> Customer : rejected or remains pending
+  else Authorized approval
+   note over Booking : proceed to authoritative commit
+  end
+ else AUTOMATIC mode
+  note over Booking : submit directly to authority
+ end
+ opt Automatic or authorized manual approval
  critical One authoritative conflict decision and creation
-  Booking -> Authority : createIfAvailable(customerId, tableId, start, end, guestCount)
+  Booking -> Authority : createIfAvailable(requestId, customerId, tableId, start, end, guestCount)
   Authority --> Booking : CONFIRMED + reservation / CONFLICT / INVALID / SOURCE_UNAVAILABLE
  end
  ||20||
@@ -45,11 +59,25 @@ alt Preview available and customer confirms
  else SOURCE_UNAVAILABLE
   ||18||
   Booking --> Customer : authoritative result unknown; confirmation unestablished
-  note over Booking,Authority : Reconcile uncertain creation.
+  note over Booking,Authority : Query authority by stable requestId; no blind retry.
+ end
  end
 else Table unavailable / INVALID / SOURCE_UNAVAILABLE
 end
 ||25||
+opt Late modification request (less than 2 hours)
+ Customer -> Booking : changeReservation(reservationId, proposedChanges)
+ Booking --> Customer : PENDING_CONFIRMATION; original intact
+ Manager -> Booking : approveChange(requestId, managerId)
+ Booking -> Booking : check membership + CONFIRM_RESERVATION
+ alt Authorized approval
+  Booking -> Authority : changeIfAvailable(requestId, reservationId, proposedChanges)
+  Authority --> Booking : authoritative result
+  Booking --> Customer : applied or original unchanged
+ else Rejection or unauthorized
+  Booking --> Customer : original unchanged
+ end
+end
 opt Later lifecycle: confirmed visit reaches its booked end (P-BOOK)
  Booking -> Booking : expireReservation(reservationId)
 end

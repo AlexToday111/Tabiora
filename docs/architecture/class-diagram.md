@@ -1,6 +1,6 @@
 # Class Models
 
-**Proposed logical models (domain revision).** The six project design choices recorded on 2026-12-04 are incorporated below; this does not assert independent stakeholder approval. The PlantUML sources are revised; existing PNGs show the previous baseline until regenerated. Requirements, ADRs, state and sequence diagrams are pending synchronization. See the [lifecycle model](../requirements/functional-requirements.md#proposed-lifecycle-model) for state definitions.
+**Proposed logical models (domain revision).** The six project design choices recorded on 2026-12-04 are incorporated below; this does not assert independent stakeholder approval. The PlantUML sources use the unified Manager model; existing PNGs show the previous baseline until regenerated. Requirements, ADRs, state and sequence diagrams are pending synchronization. See the [lifecycle model](../requirements/functional-requirements.md#proposed-lifecycle-model) for state definitions.
 
 ## How the top-down design was derived
 
@@ -10,7 +10,7 @@ The core workflows in FR-001–FR-014 determine the domain objects and which res
 | --- | --- | --- | --- |
 | Restaurant and seating | Restaurant, FloorPlan, RestaurantTable, Reservation, ReservationChangeRequest | A floor plan displays tables; a reservation links a customer and one table to an interval. Table identity/capacity is separate from time-dependent availability. Ordinary associations avoid inventing deletion ownership. | UC-01 discovery; UC-02 atomic booking |
 | Planned food and payment | PreOrder, OrderItem, MenuItem, Payment, Refund | Items belong to one draft/order, so composition is appropriate. MenuItem remains a referenced product; OrderItem snapshots its quoted price. Payment is an attempt with a provider outcome, not the order itself. | UC-03 draft, checkout exit, payment and late-result handling |
-| Restaurant service | User, RestaurantStaff membership, StaffRole, Permission, WaiterCall | A person can have a different set of responsibilities in each restaurant. WAITER and MANAGER roles are data on that membership, not employee subclasses that imply inherited permissions. A call has its own receipt/acknowledgement/resolution lifecycle. | UC-04 call handling; UC-05 staff operations |
+| Restaurant service | User, Manager membership, Permission, WaiterCall | A person can have a different set of responsibilities in each restaurant. Manager is the sole employee type; restaurant-scoped Permission determines responsibilities. A call has its own receipt/acknowledgement/resolution lifecycle. | UC-04 call handling; UC-05 staff operations |
 | Later personalization | ActivityLog, PreferenceProfile, Recommendation | Recorded activity, derived preferences and suggested choices are different facts. They remain Should Have concepts, not extra core booking dependencies. | UC-08, FR-017–FR-019 |
 
 BookingService, OrderService, PaymentService, and CallService coordinate those workflows. Operations match the [sequence diagrams](sequence-diagram.md). Ports isolate the authoritative booking decision, provider result, restaurant acknowledgement, and notification receipt.
@@ -41,7 +41,7 @@ BookingService coordinates previews, creation, changes, and delivery recording. 
 
 [Full-size PNG](../../assets/diagrams/ordering-class-diagram/ordering-class-diagram.png) · [PlantUML](../../assets/diagrams/ordering-class-diagram/ordering-class-diagram.puml)
 
-PreOrder owns OrderItems by composition. Drafts may be empty. Submission requires a valid item under P-PAY. An OrderItem references MenuItem and snapshots its quoted unit price. Menu–MenuItem remains an ordinary association.
+PreOrder owns OrderItems by composition. Drafts may be empty. CONFIRMED_UNPAID is the proposed release-1 accepted order state when online prepayment is not required. The exact acceptance and cancellation contract remains open. Submission requires a valid item under P-PAY. An OrderItem references MenuItem and snapshots its quoted unit price. Menu–MenuItem remains an ordinary association.
 
 OrderService validates items, quotes, tracks order state, and coordinates handoff through POSIntegration. PaymentService manages attempts, verification, and reconciliation through PaymentProviderPort. Payment records an attempt. A separate `Refund` records a requested return against a verified successful payment, with amount, currency, provider reference and an independent proposed lifecycle (`REQUESTED`, `PROCESSING`, `SUCCEEDED`, `FAILED`, `UNKNOWN`). Refund eligibility follows Q-31/Q-32 and the restaurant policy; partial refunds are a model capability, not a blanket entitlement. No more than the verified paid amount may be refunded, including pending or unknown refund attempts in the reserved refundable balance. Provider-confirmed outcomes are authoritative; duplicates must be idempotent and unresolved outcomes reconciled. A refund does not overwrite the original payment status. [ADR-002](adr/adr-002-verified-payment-and-restaurant-handoff.md) covers eligibility and late results. [UC-06](../requirements/use-cases.md#uc-06--pay-the-restaurant-bill) covers the separate bill.
 
@@ -53,7 +53,7 @@ OrderService validates items, quotes, tracks order state, and coordinates handof
 
 [Full-size PNG](../../assets/diagrams/staff-class-diagram/staff-class-diagram.png) · [PlantUML](../../assets/diagrams/staff-class-diagram/staff-class-diagram.puml)
 
-Customer specializes User. RestaurantStaff links a person to a restaurant and its assigned StaffRole set. WAITER and MANAGER remain role labels on the membership, with independently assigned restaurant-scoped `Permission` values for actual authorization. A manager may also hold waiter permissions; manager status does not automatically grant all permissions. The [permission matrix](../requirements/functional-requirements.md#proposed-staff-permissions) defines their scopes and candidate actions.
+Customer specializes User. Manager is a restaurant-scoped membership of a User, with a Set of explicit Permission values. One person may have different permission sets in different restaurants. There is no separate Waiter class or StaffRole enum. The [permission matrix](../requirements/functional-requirements.md#proposed-staff-permissions) defines their scopes and candidate actions.
 
 CallService coordinates call creation, routing, acknowledgement, and resolution. StaffNotifier reports endpoint receipt or failure. StaffOperationsService checks active restaurant membership and the permission required for each action. Initial call routing and re-notification target the manager (Q-34/Q-35); only explicitly authorized staff may acknowledge or resolve. The public availability projection exposes table availability for a selected interval, not individual reservation records; booking, order creation and management require authorization (Q-33c clarified by the project choice). The exact permission assignment and escalation timing remain open.
 
