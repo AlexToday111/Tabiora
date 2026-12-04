@@ -9,8 +9,9 @@ hide empty members
 autonumber
 actor Customer
 participant "OrderService" as Order
+participant "POSIntegration" as POS
 Customer -> Order : createPreOrder(reservationId, readyAt)
-Order --> Customer : DRAFT + order reference + proposed checkout deadline
+Order --> Customer : DRAFT + order reference
 loop Each selected dish
  Customer -> Order : addItem(orderId, itemId, quantity)
  Order --> Customer : item accepted / input or availability error
@@ -21,7 +22,19 @@ alt Invalid or empty order / invalid quote
 else Valid quote
  Order --> Customer : amount + currency + quote validity
  ||30||
- alt Customer confirms before deadline
+ alt Customer confirms without required online prepayment (release 1)
+  Customer -> Order : confirmUnpaid(orderId)
+  Order -> Order : revalidate eligibility and order acceptance
+  alt Accepted
+   note over Order : CONFIRMED_UNPAID; no Payment.
+   Order -> POS : deliverConfirmed(order reference)
+   POS --> Order : DELIVERED / FAILED
+   Order -> Order : recordDelivery(reference, result)
+   Order --> Customer : CONFIRMED_UNPAID + delivery status
+  else Not eligible or not accepted
+   Order --> Customer : no confirmed order
+  end
+ else Customer confirms online payment before deadline (release 2)
   ||25||
   ref over Customer,Order
   Payment initiation and outcome
@@ -35,7 +48,7 @@ else Valid quote
   ||30||
  else Customer leaves without confirming
   ||25||
-  opt Draft still unpaid at proposed finite deadline
+  opt Draft still unpaid at 30-minute checkout deadline if checkout started
    Order -> Order : expireUnpaid(orderId)
    note over Order : PreOrder = EXPIRED; Payment absent.
   end

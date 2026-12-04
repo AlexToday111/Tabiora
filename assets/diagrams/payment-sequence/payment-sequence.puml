@@ -8,7 +8,9 @@ hide empty members
 
 autonumber
 actor Customer
+actor Manager
 participant "PaymentService" as Payments
+participant "RefundService" as Refunds
 participant "OrderService" as Order
 participant "PaymentProviderPort" as Provider
 participant "POSIntegration" as POS
@@ -56,6 +58,18 @@ else Initiation accepted as one logical decision
    ||18||
    Order --> Payments : REVIEW_REQUIRED
    Payments --> Customer : funds received; order requires review
+   Payments --> Manager : notify late verified success
+   opt Policy permits automatic refund or Manager authorizes ISSUE_REFUND
+    Payments -> Refunds : request eligible refund (stable refundId)
+    Refunds -> Refunds : reserve refundable balance atomically
+    alt Eligible and sufficient refundable balance
+     Refunds -> Provider : initiateRefund(refundId, attemptId, amount)
+     Provider --> Refunds : verified outcome / unresolved
+     Refunds -> Refunds : record outcome; reconcile same refundId if UNKNOWN
+    else Not eligible or excess refund
+     Refunds --> Payments : review / reject; no new refund
+    end
+   end
   end
  else Verified rejection
   ||18||

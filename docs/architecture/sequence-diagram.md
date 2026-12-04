@@ -12,9 +12,9 @@ The [baseline](architecture-baseline.md) defines invariants. See the [proposed l
 
 [PNG](../../assets/diagrams/booking-sequence/booking-sequence.png) · [PlantUML](../../assets/diagrams/booking-sequence/booking-sequence.puml)
 
-**Start:** customer has selected table, interval and guest count. **End:** a confirmed finite reservation, `CONFLICT`, `INVALID`, or `SOURCE_UNAVAILABLE`. **Traceability:** UC-02, FR-004–FR-005, FR-009, NFR-004.
+**Start:** customer has selected table, interval and guest count. **End:** a pending request, rejection, confirmed finite reservation, `CONFLICT`, `INVALID`, or `SOURCE_UNAVAILABLE`. **Traceability:** UC-02, FR-004–FR-005, FR-009, NFR-004.
 
-The preview is advisory. `BookingAuthority.createIfAvailable` decides and writes atomically across participating channels. `SOURCE_UNAVAILABLE` leaves confirmation unestablished. Verify any uncertain write at the authority, since a lost reply can follow a commit. See [ADR-001](adr/adr-001-authoritative-booking.md) for the outcome contract.
+The preview is advisory. Manual mode requires an authorized Manager with CONFIRM_RESERVATION; automatic mode submits directly to the authority. Both commit atomically. Late changes preserve the original until approved and committed. `BookingAuthority.createIfAvailable` decides and writes atomically across participating channels. `SOURCE_UNAVAILABLE` leaves confirmation unestablished. Verify any uncertain write at the authority, since a lost reply can follow a commit. See [ADR-001](adr/adr-001-authoritative-booking.md) for the outcome contract.
 
 Failed handoff leaves the finite reservation intact. The booked end releases the interval. Cancellation follows the separate visit lifecycle under P-BOOK (D-03).
 
@@ -26,17 +26,18 @@ Failed handoff leaves the finite reservation intact. The booked end releases the
 
 [PNG](../../assets/diagrams/preorder-checkout-sequence/preorder-checkout-sequence.png) · [PlantUML](../../assets/diagrams/preorder-checkout-sequence/preorder-checkout-sequence.puml)
 
-**Start:** customer owns a CONFIRMED reservation and has no payment attempt for this checkout. **End:** a draft needing correction, entry to the payment subprocess, CANCELLED, or EXPIRED. **Traceability:** UC-03, FR-007–FR-008; P-PAY.
+**Start:** customer owns a CONFIRMED reservation and has no payment attempt for this checkout. **End:** a draft needing correction, CONFIRMED_UNPAID, entry to the payment subprocess, CANCELLED, or EXPIRED. **Traceability:** UC-03, FR-007–FR-008; P-PAY.
 
 OrderService creates DRAFT, accepts selected items/quantities, and validates a quote. A customer can then:
 
 | Action before initiation | PreOrder | Payment | Reservation |
 | --- | --- | --- | --- |
+| Confirm without required online payment | CONFIRMED_UNPAID after eligible acceptance | No attempt | Lifecycle unchanged |
 | Confirm a still-valid quote | Enter the separate payment subprocess | Attempt created only by that subprocess | Lifecycle unchanged |
 | Explicitly cancel | CANCELLED | No attempt created | Not automatically cancelled |
 | Leave without confirming | DRAFT, then EXPIRED at the proposed finite deadline | No attempt created | Not automatically cancelled; booked interval remains finite |
 
-A draft adds no table hold. D-04 governs the proposed finite checkout deadline. Initiation and cancellation/expiry evaluate the same current state. Reconcile the existing attempt if initiation wins the race. [Checkout rules](../requirements/functional-requirements.md#checkout-exits-and-financial-consistency)
+A draft adds no table hold. Q-29 establishes 30 minutes from checkout start; eligible restart is allowed after expiry. Initiation and cancellation/expiry evaluate the same current state. Reconcile the existing attempt if initiation wins the race. [Checkout rules](../requirements/functional-requirements.md#checkout-exits-and-financial-consistency)
 
 ## Payment initiation and outcomes
 
@@ -58,7 +59,7 @@ PaymentService rechecks order, quote, reservation and outstanding-attempt eligib
 | Verified late rejection for an ineligible order | FAILED | Retain REVIEW_REQUIRED pending agreed closure policy |
 | Duplicate/out-of-order result | Apply verified new effects only; never regress SUCCEEDED | Resume unfinished work without duplicate orders/handoffs |
 
-Callbacks and reconciliation use the same eligibility checks. If payment success was recorded before an interruption, recover order and handoff effects with the same attempt or business reference. D-04/D-05 govern review and refund rules. [ADR-002](adr/adr-002-verified-payment-and-restaurant-handoff.md)
+Callbacks and reconciliation use the same eligibility checks. If payment success was recorded before an interruption, recover order and handoff effects with the same attempt or business reference. Q-31/Q-32 require eligible refund after verification or authorized review; manual initiation requires ISSUE_REFUND, separate Refund record and same-reference reconciliation. [ADR-002](adr/adr-002-verified-payment-and-restaurant-handoff.md)
 
 FR-011 bill settlement is a separate flow. [UC-06](../requirements/use-cases.md#uc-06--pay-the-restaurant-bill)
 

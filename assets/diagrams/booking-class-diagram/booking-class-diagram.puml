@@ -68,19 +68,20 @@ enum ChangeRequestStatus <<enumeration>> #FFF0D2 {
 class BookingService <<application service>> #E1F2E7 {
  +checkAvailability(tableId, start, end, guestCount): AvailabilityResult
  +createBooking(customerId, tableId, start, end, guestCount): BookingResult
- +confirmBooking(reservationId, staffId): BookingResult
- +rejectBooking(reservationId, staffId)
+ +confirmBooking(reservationId, managerId): BookingResult
+ +rejectBooking(reservationId, managerId)
  +changeReservation(reservationId, proposedChanges): BookingResult
- +approveChange(requestId, staffId): BookingResult
- +rejectChange(requestId, staffId)
+ +approveChange(requestId, managerId): BookingResult
+ +rejectChange(requestId, managerId)
  +cancelReservation(reservationId)
  +expireReservation(reservationId)
  +recordDelivery(reference, result)
 }
 interface BookingAuthority <<interface>> #EFE8FA {
  +checkAvailability(tableId, start, end, guestCount): AvailabilityResult
- +createIfAvailable(customerId, tableId, start, end, guestCount): BookingResult
- +changeIfAvailable(reservationId, proposedChanges): BookingResult
+ +createIfAvailable(requestId, customerId, tableId, start, end, guestCount): BookingResult
+ +queryResult(requestId): BookingResult
+ +changeIfAvailable(requestId, reservationId, proposedChanges): BookingResult
 }
 interface POSIntegration <<interface>> #EFE8FA {
  +deliverConfirmed(reference): DeliveryResult
