@@ -3,30 +3,17 @@
 “Must” denotes a constraint. “Should” denotes a recommendation.
 
 - **AC-001** — The system must be able to integrate with existing restaurant automation/POS systems where required.
-
 - **AC-002** — Payment card processing should be delegated to a certified external payment provider rather than storing raw card details in the application.
-
 - **AC-003** — The customer-facing functionality must be accessible from smartphones.
-
 - **AC-004** — The architecture must support multiple restaurants as separate business entities.
-
 - **AC-005** — The system must exchange booking, order and table-availability information with restaurant-side systems.
-
 - **AC-006** — External integrations should be isolated from the core business logic so that different restaurant systems can be supported.
 
 Technology and partner choices remain open in the [decision register](open-questions.md).
 
 ## Responsibility boundaries
 
-| Party | Responsibility in the proposed model | Boundary |
-| --- | --- | --- |
-| Tabiora | Customer/staff interactions, authorization, coordinating booking and ordering, reflecting verified payment state, and tracking restaurant handoff | Does not infer availability, payment success, or delivery success from a sent request alone |
-| Authoritative booking source | Decide whether one table/interval can be reserved and atomically create a booking | Q-20: restaurant POS or designated central reservation system; both automatic and approved manual requests use the same atomic authority. A local simulator is not partner evidence. |
-| Restaurant/POS | Supply agreed restaurant-side information and receive confirmed reservations/pre-orders | POS owns the final bill and synchronized menu prices (Q-21/Q-22); the acknowledgement and synchronization contracts remain open |
-| External payment provider | Process payment and provide a verifiable result/reference | Recommended by AC-002 and adopted as proposal P-PAY; no vendor, processing protocol, or credential design is selected |
-| Staff notification endpoint | Receive a call notification for the relevant restaurant staff | Manager-first and repeat notification are recorded; endpoint receipt contract and retry interval remain open (D-07/D-08) |
-
-AC-004 requires separate restaurant business entities. P-STAFF proposes restaurant-scoped access. Data isolation and any multi-country rollout remain design choices.
+The [architecture map](../architecture/architecture-map.md#state-ownership) defines state ownership: Tabiora coordinates local records and permissions, POS/designated authority owns confirmed booking writes (Q-20) and POS owns bill/menu prices (Q-21/22); the provider verifies financial results and StaffNotifier tracks endpoint receipt. Local simulation is not partner evidence. AC-004 and P-STAFF require restaurant-scoped management; partner contracts remain open.
 
 ## Proposed integration contracts
 

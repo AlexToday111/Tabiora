@@ -1,12 +1,10 @@
 # Tabiora Architecture Map
 
-**Proposed logical design, consolidated 2026-12-04.** The draw.io source and PNG use the revised POS/designated authority, Manager permissions and payment/refund boundary. The pilot groups the API, core modules, and integration adapters in one backend deployable. [Deployment & Operational View](deployment-operational-view.md#why-a-modular-monolith-for-the-pilot) · [Editable Lab 10 map](https://drive.google.com/file/d/1uazruv4TbqWrvL1MU_owLgO34Xjf3RWy/view)
+**Proposed logical design.** The pilot deploys the API, domain modules and integration adapters together. [Deployment & Operational View](deployment-operational-view.md#why-a-modular-monolith-for-the-pilot) · [Editable Lab 10 map](https://drive.google.com/file/d/1uazruv4TbqWrvL1MU_owLgO34Xjf3RWy/view)
 
 ![Tabiora Architecture Map showing the Tabiora boundary, logical modules, external systems, and legend](../../assets/diagrams/architecture-map/architecture-map.png)
 
 [Editable draw.io source](../../assets/diagrams/architecture-map/architecture-map.drawio) · [Full-size PNG](../../assets/diagrams/architecture-map/architecture-map.png)
-
-Print the PNG at full content width on a landscape page.
 
 Solid arrows show calls and integration requests. Dashed arrows show proposed payment reconciliation and handoff recovery. Dotted arrows show persistence access.
 
@@ -14,16 +12,16 @@ Traceability: smartphone access (AC-003), staff operations (FR-012–FR-014, NFR
 
 ## State ownership
 
-| State or record | Owner and boundary | Traceability |
+| Record | Owner / invariant | Traceability |
 | --- | --- | --- |
-| Reservation | One coordinated authority determines whether a table and interval can be committed. Restaurant POS or designated central reservation system fulfils `BookingAuthority` (Q-20). Tabiora stores pending requests and authoritative references; manual manager approval and automatic POS mode use the same atomic commit. An overlap returns `CONFLICT`, invalid input returns `INVALID`, and an unobtainable authoritative result returns `SOURCE_UNAVAILABLE`. Only authoritative evidence establishes `CONFIRMED`. | FR-004–FR-005, NFR-004, AC-001, AC-004–AC-005, [ADR-001](adr/adr-001-authoritative-booking.md) |
-| `Payment` and `PreOrder` | The Payment Provider is the source of verifiable financial outcomes. Tabiora tracks payment attempts and evaluates pre-order and visit eligibility. The restaurant bill follows UC-06; POS owns the final bill (Q-22). Tabiora retains quoted/versioned snapshots and does not change the original bill. | FR-007–FR-008, FR-011, NFR-005, NFR-008, AC-002, [ADR-002](adr/adr-002-verified-payment-and-restaurant-handoff.md) |
-| `Refund` | Tabiora owns request/attempt state and reserved refundable balance; payment provider owns verified refund outcome. Original Payment status remains immutable. | Q-31/Q-32, FR-008, FR-013, NFR-008, ADR-002 |
-| `Manager` / `Permission` | Tabiora owns restaurant-scoped membership and explicit grants; anonymous users receive availability projection only. | Q-33, NFR-006, AC-004 |
-| `DeliveryStatus` | Tabiora tracks restaurant handoff separately. Agreed Restaurant/POS acknowledgement establishes `DELIVERED`. D-06 governs acknowledgement and recovery. | FR-009, AC-005–AC-006, P-INTEGRATION, [ADR-002](adr/adr-002-verified-payment-and-restaurant-handoff.md) |
-| `WaiterCall` | Tabiora retains the call. Endpoint receipt establishes `NOTIFIED` under P-CALL. A Manager with active membership and HANDLE_WAITER_CALL atomically claims a NOTIFIED call; resolution checks the assigned handler and current permission. Manager receives initial/repeat notification (Q-34/Q-35); exact retry schedule remains proposed. | FR-010, FR-014, NFR-002, NFR-006, AC-004 |
+| Reservation | POS/designated authority commits the interval; Tabiora tracks requests and references | FR-004/005, NFR-004, AC-001/004/005, [ADR-001](adr/adr-001-authoritative-booking.md) |
+| Payment / PreOrder | Provider verifies payment; Tabiora owns eligibility and attempts; POS owns the bill | FR-007/008/011, NFR-005/008, AC-002, [ADR-002](adr/adr-002-verified-payment-and-restaurant-handoff.md) |
+| Refund | Separate attempt and reserved refundable balance; provider verifies outcome; original charge remains successful | Q-31/32, FR-008/013, NFR-008, ADR-002 |
+| Manager / Permission | Active restaurant membership and explicit grants; public availability only | Q-33, NFR-006, AC-004 |
+| DeliveryStatus | Matching restaurant acknowledgement establishes DELIVERED | FR-009, AC-005/006, P-INTEGRATION, ADR-002 |
+| WaiterCall | Endpoint receipt, atomic claim and human acknowledgement remain distinct | FR-010/014, NFR-002/006, AC-004 |
 
-Proposed PostgreSQL persistence stores Tabiora-owned records, pending requests, authoritative reservation references/snapshots and outbox. The POS/designated system owns confirmed booking writes. Handoff starts from confirmed reservations or eligible confirmed pre-orders (release 1 unpaid; release 2 verified paid if required). Candidate recovery reuses stable references and versions. Partner capabilities and acknowledgement contracts require verification. [Architecture Baseline v1.1](architecture-baseline.md) · [Proposed lifecycle model](../requirements/functional-requirements.md#proposed-lifecycle-model)
+PostgreSQL stores local records, references and outbox work. The [baseline](architecture-baseline.md) and [lifecycle model](../requirements/functional-requirements.md#proposed-lifecycle-model) define outcomes, guards and recovery rules.
 
 ## Component responsibilities and logical interfaces (Google Docs §6.7 consolidated)
 

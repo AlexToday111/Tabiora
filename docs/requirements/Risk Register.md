@@ -1,23 +1,14 @@
 # Risk Register
 
-
 ## 1. Scoring criteria
 
 ### Probability (no random numeric percentages)
 
-| Level | Meaning |
-| --- | --- |
-| Low | No known trigger in the current design; would require a decision or external event that is not currently pending. |
-| Medium | Plausible within the project timeline; depends on an open D-ID, an unconfirmed decision, or an external party whose behaviour is not yet agreed. |
-| High | Expected to occur unless a decision, design change, or agreement is made; triggered by one or more currently open D-IDs or known unmitigated dependencies. |
+Low: no known current trigger; requires a new decision/event. Medium: plausible within the timeline due to open decisions or unconfirmed external behavior. High: expected without a decision, design change or agreement; known unmitigated dependency.
 
 ### Impact
 
-| Level | Meaning |
-| --- | --- |
-| Low | Local inconvenience; recoverable within minutes; no customer money at stake; no data exposure. |
-| Medium | One or more customers or one restaurant affected; recoverable within the same day; limited financial impact; no confirmed cross-boundary data leak. |
-| High | Customer-facing double charge or double booking; restaurant unable to serve confirmed guests; cross-restaurant data exposure; extended booking/payment outage; or any event that blocks a Must Have requirement. |
+Low: local inconvenience recoverable in minutes, no money or data exposure. Medium: customer(s) or one restaurant affected, same-day recovery, limited financial impact, no cross-boundary leak. High: double charge/booking, inability to serve confirmed guests, data exposure, extended booking/payment outage or blocked Must Have.
 
 ### Residual risk
 
@@ -44,22 +35,8 @@ Updated 4 December 2026 against the elicitation answers and Manager model. Each 
 
 ## 3. Notes on ownership and detection
 
-The named owner is accountable for the risk. Zakhar reviews all entries each Sprint. Record the trigger, incident reference, action, verification and revised residual rating at closure. Operational trigger values are proposed.
-
-- **Owner roles are proposals.** Product Owner, Architecture Owner, Integration Owner, Security Owner, QA/Test Owner, Operations Lead, Project Coordinator/Scrum Master, and Restaurant Manager (staff side) are role labels used for planning. They are **not** production on-call assignments and do not imply staffing commitments.
-- **Detection signals must be observable.** “No detection” is not an acceptable residual state for any High-impact risk. Where the detection depends on a parameter that is still TBD (e.g. the undelivered-handoff window under D-06, the reconciliation SLA under D-04), the register states that dependency explicitly rather than inventing a value.
-- **Residual risk is stated against partial mitigation.** Q-answers and project decisions are recorded, but implementation and detection evidence are pending. Mitigations described here are planned, not demonstrated. Residual risk is downgraded only after mitigation is implemented and its detection signal is observed. This keeps the register honest against the current design-stage status.
-- **Cross-reference.** Each risk carries the D-IDs, Q-IDs, and FR/NFR/AC references affected. If a decision is recorded in `open-questions.md`, re-score the affected rows and note the change with a date and reviewer.
+The named owner is accountable; Zakhar reviews all risks each Sprint. Record incident reference, trigger, action, verification and revised residual rating at closure. Owner labels are planning roles, not production on-call commitments. High-impact risks need observable signals; unknown thresholds stay tied to their D-ID (e.g. D-04 reconciliation or D-06 handoff window). Downgrade only after mitigation and detection are verified; re-score changed decisions with date/reviewer.
 
 ## 4. Minimum-set coverage check
 
-| Required minimum risk | Covered by |
-| --- | --- |
-| Two channels book one table simultaneously / data owners disagree (D-02) | RISK-001 |
-| Payment after timeout with UNKNOWN outcome, late callback, or duplicates (D-04) | RISK-002 |
-| POS unavailable, message not delivered/acknowledged (D-06) | RISK-003 |
-| Staff accesses another restaurant’s data (P-STAFF / NFR-006) | RISK-004 |
-| Missed recorded NFRs, unverified test conditions or partner SLA (D-08) | RISK-005 |
-| External API change, regression coverage, partner unavailable for integration checks | RISK-006 |
-| Team/project: deadlines, unconfirmed requirements dependency, diagram staleness | RISK-007 (timeline/requirements dependency), RISK-008 (diagram staleness) |
-| Additional domain risks surfaced from the recorded reliability checks | RISK-009 (waiter-call delivery/acknowledgement), RISK-010 (content ownership/freshness), RISK-011 (data loss/recovery, proposed) |
+All required categories are represented by RISK-001–006 (booking, payment, POS, access, quality targets, partner contracts), RISK-007/008 (schedule and model drift), and RISK-009–011 (service calls, stale content, recovery/data loss). The register above retains the full ratings, causes, mitigations, triggers and owners.
