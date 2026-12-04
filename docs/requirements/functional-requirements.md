@@ -1,6 +1,6 @@
 # Functional Requirements
 
-Requirements retain their original MoSCoW priorities. Identifiers are stable references.
+Requirements retain original MoSCoW priorities and identifiers. [Requirements Elicitation](Requirements%20Elicitation.md) records stakeholder answers; [decision register](open-questions.md) separates project design choices. Q-12 phases delivery: Must Have is product priority, not a claim all Must Have capabilities ship in release 1.
 
 ## Must Have
 
@@ -44,9 +44,9 @@ Requirements retain their original MoSCoW priorities. Identifiers are stable ref
 
 - **FR-019** — The system should recommend restaurants and dishes based on customer preferences.
 
-- **FR-020** — The system should allow customers to modify an existing table reservation before a defined deadline.
+- **FR-020** — The system should allow customers to modify an existing table reservation subject to the two-hour rule and restaurant approval for later changes.
 
-- **FR-021** — The system should allow customers to modify a pre-order before a defined deadline.
+- **FR-021** — The system should allow customers to modify a pre-order subject to the two-hour rule and restaurant approval for later changes.
 
 ## Could Have
 
@@ -66,7 +66,7 @@ Requirements retain their original MoSCoW priorities. Identifiers are stable ref
 
 ## Undefined details
 
-The modification deadlines in FR-020 and FR-021 are **TBD**. The additional supported filtering parameters in FR-002 are not enumerated. See the [open questions](open-questions.md).
+Q-25/Q-27 establish a two-hour threshold before arrival with restaurant approval for later changes. Q-14 identifies additional filters. Unspecified implementation parameters remain TBD. See the [open questions](open-questions.md).
 
 ## Interpretation and verification
 
@@ -75,31 +75,31 @@ These checks define observable outcomes for the recorded baseline. Unagreed para
 | Requirement | Observable acceptance check |
 | --- | --- |
 | FR-001 | A search returns matching restaurant records, an empty result, or an explicit failure; an empty list is distinguishable from a failed request. |
-| FR-002 | For agreed dish, price, and distance filters, every displayed match satisfies the selected criteria. Units, distance origin, combination rules, and additional parameters are TBD (D-01). |
-| FR-003 | Selecting a restaurant displays information for that restaurant. Mandatory fields and content ownership are TBD (D-10). |
-| FR-004 | The floor plan identifies tables in the chosen restaurant and shows availability for the selected interval; stale or unavailable data must not be represented as a confirmed booking. |
-| FR-005 | A successful request identifies the customer, restaurant, table, and interval. Concurrent overlapping requests cannot both create bookings (NFR-004). Invalid inputs and conflicts produce distinct outcomes. Proposed validation rules are in P-BOOK. |
-| FR-006 | The selected restaurant's menu is shown; unavailable menu data has an explicit failure outcome. Price/content freshness and unavailable-dish presentation are TBD. |
-| FR-007 | Selected dishes and quantities are associated with the intended visit and requested ready time. The displayed order matches the selections. Whether all pre-orders require a reservation is proposal P-PAY. |
-| FR-008 | The customer can initiate supported prepayment and see its known outcome. Initiating a request is not evidence of success. Provider methods, settlement currency, and retry rules are TBD (D-04–D-05). |
-| FR-009 | Confirmed reservation and pre-order information reaches the intended restaurant. A failed handoff is recorded separately from booking/payment success; transport, acknowledgement, and recovery are D-06. |
-| FR-010 | A call identifies the intended restaurant/table context and reports acceptance for routing separately from staff notification. How the customer's presence is verified is TBD (D-07). |
-| FR-011 | A customer can review the restaurant bill amount and initiate payment by phone. Bill ownership, adjustments, split payments, and POS reconciliation remain D-05; pre-order payment alone does not satisfy this requirement. |
-| FR-012 | Authorized staff can view and perform permitted management actions on incoming reservations for their restaurant. Action list and role allocation are D-11/P-STAFF. |
-| FR-013 | Authorized staff can view and perform permitted management actions on their restaurant's pre-orders. Order changes, preparation states, and assignment are not yet agreed. |
-| FR-014 | The intended staff recipient receives a notification for a customer call. System dispatch, device receipt, and human acknowledgement are distinct; endpoint and deadline are D-07–D-08. |
+| FR-002 | All displayed matches satisfy selected dish, price, distance, cuisine, dietary options, rating, opening hours and requested date/time availability filters (Q-14). Units and combination semantics TBD. |
+| FR-003 | Display selected restaurant information. Managers maintain non-POS-owned information; POS-owned menu/prices are synchronized (Q-21). Mandatory display fields TBD. |
+| FR-004 | Anonymous users may view floor plan and table availability for a selected interval, not individual reservation records (Q-33c project clarification). Stale or unavailable data must not be presented as confirmed availability. |
+| FR-005 | Authenticated customer submits restaurant, table, time interval and party size. Automatic POS or manual manager confirmation uses one authoritative POS/designated reservation system (Q-15a/Q-20). Distinguish pending, confirmed, rejected, invalid and conflict outcomes. At most one overlapping booking confirms. |
+| FR-006 | Show selected restaurant menu and distinguish unavailable data/dishes. Synchronize POS-owned menu/prices; managers maintain non-POS-owned information (Q-21). |
+| FR-007 | Authenticated customer creates a pre-order with selected dishes, quantities and ready time. Display matches selection. One pre-order per reservation remains a P-PAY proposal. |
+| FR-008 | Initiate supported prepayment and display verified/pending outcome (Q-19a/c). Card/wallet availability depends on provider. Reconcile unknown attempts before another charge (Q-48). Apply eligible refunds according to Q-31/Q-32 without overwriting original payment success. |
+| FR-009 | Confirmed data reaches intended restaurant; failed handoff is separately flagged for staff verification, manual synchronization/acknowledgement and affected customer updates (Q-23). Transport and retry limits TBD. |
+| FR-010 | Create a call only for a verified active visit: restaurant/table QR code or staff manual verification (Q-36). Distinguish routing acceptance, delivery and acknowledgement. |
+| FR-011 | Display synchronized POS bill; initiate supported payment only for verified active visit (Q-19b/Q-22/Q-36). Managers approve adjustments; Tabiora does not independently modify POS bill. Split payments and reconciliation contract TBD. |
+| FR-012 | Authorized staff view, confirm/reject, modify, reassign or cancel reservations and manage permitted availability/occupancy actions (Q-15a/c/Q-33a). Check active restaurant membership and explicit Permission. Overrides cannot bypass atomic overlap invariant. |
+| FR-013 | Authorized staff view/confirm pre-orders, report unavailable dishes, track preparation/readiness and perform permitted modification/cancellation and refund actions (Q-15b/Q-33b). Paid adjustments and exact preparation states TBD. |
+| FR-014 | Notify manager first; re-notify manager if unanswered (Q-34/Q-35). Keep pending call visible and update customer when accepted. Distinguish dispatch, receipt and human acknowledgement; NFR-002 delivery target applies. |
 | FR-015 | Current occupancy is displayed for the selected restaurant with a defined observation time. Formula and authoritative data are TBD. |
-| FR-016 | Under agreed connection profiles the multimedia menu selects the corresponding detail level. Profiles and fallback content are D-12. |
-| FR-017 | Agreed customer actions and order history can be recorded and associated with the correct customer; event list, access, consent, and retention are D-09. |
-| FR-018 | A profile reflects agreed recorded preferences/activity for the correct customer; empty-history behavior and controls are D-09. |
+| FR-016 | Essential menu text, prices, ingredients, allergens and dietary labels remain available on slow connections; progressive compressed images and optional multimedia with simplified text fallback (Q-46). Thresholds TBD. |
+| FR-017 | Record relevant activity and history for correct customer; retain only as necessary for business purposes/legal obligations; access restricted to authorized managers (Q-47). Event list and retention schedule TBD. |
+| FR-018 | Profile reflects intended customer's activity; retain until consent withdrawal/deletion request subject to legal obligations (Q-47). Consent mechanism and empty-history behavior TBD. |
 | FR-019 | Recommendations identify restaurants/dishes and use the intended customer's preferences. Evaluation criteria and fallback without a profile are TBD; recommendation quality is not established by drawing a class. |
-| FR-020 | Before an agreed deadline a permitted reservation change can be requested. A conflicting change must not create double booking. Deadline, editable fields, and original-booking retention are D-03/P-BOOK. |
-| FR-021 | Before an agreed deadline a permitted pre-order change can be requested. Handling an already-paid amount difference is TBD (D-04). |
+| FR-020 | Permit date/time, party size and special-request changes subject to availability; changing restaurant requires cancellation/new booking (Q-24). At least two hours before original arrival, eligible changes may commit through authority; later changes require restaurant approval (Q-25). Preserve original on conflict/rejection. |
+| FR-021 | Permit dish, quantity and dietary-request changes while preparation has not started and items are available (Q-26). Less than two hours before arrival requires staff approval (Q-27). Paid amount adjustments TBD. |
 | FR-022 | Average occupancy corresponds to the selected weekday and an agreed sampling period/formula; these remain TBD. |
 | FR-023 | Advice is presented during dish selection if this capability is selected. Advice source and validation criteria remain TBD. |
-| FR-024 | If selected, an in-restaurant order records additional dishes for the correct visit. This does not make additional ordering part of the Must Have baseline. |
+| FR-024 | If selected, additional dishes during active visit are sent to staff for confirmation/preparation; status visible and charges added to existing bill (Q-38). Could Have retained. |
 | FR-025 | If selected, favorite restaurants/dishes are associated with the intended customer and remain retrievable. Persistence and removal rules are TBD. |
-| FR-026 | If selected, supported feedback is associated with the correct restaurant/dish. Rating scale, eligibility, and moderation are TBD. |
+| FR-026 | If selected, post-visit ratings use 1–5 stars with optional review; restaurant responses and moderation (Q-37b). Moderation policy TBD. |
 | FR-027 | The initial-release staff interface and permissions provide no customer blacklist management. |
 
 ## Proposed lifecycle model
@@ -108,22 +108,24 @@ These lifecycle rules are **proposed**. See the [decision register](open-questio
 
 | Proposal | Model | Proposed transitions and safeguards |
 | --- | --- | --- |
-| P-BOOK | Reservation: CONFIRMED, CANCELLED, EXPIRED | Atomic booking creates CONFIRMED independently of prepayment. Cancellation is a separate authorized visit operation, not an effect of leaving checkout. At the booked interval's end, CONFIRMED becomes EXPIRED. Only a CONFIRMED reservation within its finite interval blocks that table. |
+| P-BOOK | Reservation: PENDING_CONFIRMATION, CONFIRMED, REJECTED, CANCELLED, EXPIRED | Manual requests await authorized manager approval; automatic mode requests POS confirmation. Only an authoritative atomic commit creates CONFIRMED independently of prepayment. Rejection does not cancel an existing confirmed booking. Cancellation is a separate authorized visit operation, not an effect of leaving checkout. At the booked interval's end, CONFIRMED becomes EXPIRED. Only a CONFIRMED reservation within its finite interval blocks that table. |
+| P-BOOK | ReservationChangeRequest: PENDING_CONFIRMATION, APPLIED, REJECTED | Late changes require approval; authority revalidates atomically and preserves original until commit. |
 | P-PAY | PreOrder: DRAFT, AWAITING_PAYMENT, PAID, CANCELLED, EXPIRED, REVIEW_REQUIRED | DRAFT contains selected items; a valid quote is required to initiate payment. Initiation produces AWAITING_PAYMENT. Verified success produces PAID only while the order and reservation remain eligible; otherwise REVIEW_REQUIRED. Unpaid cancellation/expiry is allowed only when no attempt is unresolved and none succeeded. |
 | P-PAY | Payment: INITIATED, SUCCEEDED, FAILED, UNKNOWN | A payment record exists only after initiation. Verified results establish SUCCEEDED or FAILED. Missing/untrusted/non-final results become UNKNOWN; reconciliation resolves them. A browser exit is not a verified payment rejection or provider cancellation. |
+| P-PAY | Refund: REQUESTED, PROCESSING, SUCCEEDED, FAILED, UNKNOWN | Separate record against verified successful payment; provider verifies outcome. Successful and unresolved refunds must not exceed original amount; reconcile UNKNOWN before retry. Partial refunds are a project design choice. |
 | P-INTEGRATION | DeliveryStatus: PENDING, DELIVERED, FAILED | Restaurant acknowledgement establishes DELIVERED. Handoff failure is separate from reservation/payment status; recover using the same reference. |
-| P-CALL | WaiterCall: CREATED, NOTIFIED, ACKNOWLEDGED, RESOLVED, DELIVERY_FAILED | Endpoint receipt establishes NOTIFIED. A staff member with the WAITER role acknowledges and resolves the call within the authorized restaurant. Re-routing preserves the call reference; timing/escalation remains TBD. |
+| P-CALL | WaiterCall: CREATED, NOTIFIED, ACKNOWLEDGED, RESOLVED, DELIVERY_FAILED | Endpoint receipt establishes NOTIFIED. Manager receives initial and repeat notification if unanswered (Q-34/Q-35); explicitly permitted staff acknowledge and resolve within their restaurant. Re-routing preserves reference; customer sees pending and acceptance updates. Retry/escalation timing TBD. |
 
-P-BOOK proposes a positive guest count, capacity checks, and a valid half-open interval [start, end). Failed changes retain the original booking. The end instant releases the table even if the state update is delayed. D-02/D-03 cover local-time rules, cleaning buffers, cancellation, no-shows, and early release. A future hold policy would need a finite deadline and explicit release operation.
+P-BOOK proposes a positive guest count, capacity checks, and a valid half-open interval [start, end). Failed changes retain the original booking. The end instant releases the table even if the state update is delayed. D-02/D-03 cover local-time rules, cleaning buffers, cancellation, no-shows, and early release. Pending manual requests do not reserve capacity in current design proposal; pending request expiry and any future hold policy TBD.
 
-P-PAY proposes one pre-order per reservation, positive quantities, item-price snapshots, and a quote bound to amount and currency. Abandoned drafts expire at the proposed finite checkout deadline (duration and trigger open in D-04). Drafts add no table hold.
+P-PAY proposes one pre-order per reservation, positive quantities, item-price snapshots, and a quote bound to amount and currency. Q-29 sets checkout expiry at 30 minutes from checkout start; release temporary session and allow eligible checkout restart when no unresolved/successful payment prevents it. Reuse expired order versus new draft remains a design decision. Drafts add no table hold.
 
 ### Checkout exits and financial consistency
 
 | Situation | Reservation | PreOrder | Payment |
 | --- | --- | --- | --- |
 | Customer explicitly cancels before initiating payment | CONFIRMED until separate visit cancellation or booked end | CANCELLED | No attempt created |
-| Customer leaves before initiating payment | CONFIRMED until separate cancellation or booked end | DRAFT until the proposed finite checkout deadline, then EXPIRED | No attempt created |
+| Customer leaves before initiating payment | CONFIRMED until separate cancellation or booked end | DRAFT until 30 minutes from checkout start, then EXPIRED; eligible checkout restart permitted | No attempt created |
 | Verified payment success while the visit/order remains eligible | CONFIRMED | PAID; handoff tracked separately | SUCCEEDED |
 | Verified payment rejection | CONFIRMED | AWAITING_PAYMENT until permitted retry/cancellation/expiry | FAILED |
 | Payment times out | CONFIRMED until booked end/cancellation | AWAITING_PAYMENT while eligible | UNKNOWN; reconcile, no new attempt |
@@ -131,7 +133,7 @@ P-PAY proposes one pre-order per reservation, positive quantities, item-price sn
 | Checkout deadline passes or visit is cancelled/expires while payment is unresolved | CONFIRMED until its own end, or CANCELLED/EXPIRED through its separate lifecycle; payment does not extend it | REVIEW_REQUIRED; no fulfilment handoff | Preserve INITIATED/UNKNOWN and reconcile |
 | Verified success arrives for a cancelled/expired/ineligible order or visit | No automatic rebooking | REVIEW_REQUIRED; no automatic fulfilment | SUCCEEDED; retain financial truth and route for authorized review |
 
-A late verified rejection records `FAILED` and leaves an ineligible order in `REVIEW_REQUIRED` until closure rules are agreed. Refund eligibility and execution, paid-order changes, and review ownership remain TBD.
+A late verified rejection records `FAILED` and leaves an ineligible order in `REVIEW_REQUIRED` until closure rules are agreed. Q-31/Q-32 record refund eligibility: applicable cancellation policy, unavailable service/dishes, erroneous/duplicate payment or legal entitlement. Verify late success, notify manager, initiate refund automatically where possible or resolve under policy. Use original payment method when supported. Q-48 assigns investigation to designated restaurant payment operations contact with provider coordination; managers and customers receive status updates. Exact refund amounts, paid-order changes and provider contracts TBD.
 
 Initiation checks eligibility and registers the attempt together. Cancellation and expiry check the same state. If initiation wins, reconcile or review the existing attempt. An `INITIATED` or `UNKNOWN` attempt blocks a fresh one. Duplicate results resume unfinished effects without repeating charges, orders, or handoffs. `SUCCEEDED` never regresses. Coordination and scheduling mechanisms remain open.
 
@@ -145,12 +147,13 @@ P-STAFF is a least-privilege proposal supporting FR-012–FR-014 and NFR-006. Al
 | View relevant incoming pre-orders | Own order | Assigned restaurant/service context | Authorized restaurant |
 | View/manage reservations and pre-orders | Own records; modifications remain Should Have | Pre-order read only as above; no management | Authorized restaurant; exact management transitions TBD |
 | Manage table availability | No | No | Proposed; authority rules D-02 |
-| Receive, acknowledge, resolve calls | Initiate own call | Authorized restaurant/service context | Monitoring/escalation permission TBD |
-| Edit menu information | No | No | Candidate capability only; approval/content ownership D-10 |
+| Receive, acknowledge, resolve calls | Initiate own call | With explicit permission within authorized restaurant | Initial and repeat recipient; handling requires explicit permission |
+| Edit menu information | No | No | With permission; non-POS-owned information only |
+| Initiate eligible refunds | No | No by role alone | With ISSUE_REFUND permission and applicable policy |
 | Blacklist customers or change provider payment results | No | No | No |
 
-Waiter acknowledgement/resolution and manager availability/menu editing are proposed refinements, not extra Must Have requirements. Declining a prepared dish, cancelling a paid order, and issuing refunds require explicit policies before any actor is granted those operations.
+Role matrix describes responsibilities, not automatic grants. Each action checks explicit Permission; public availability is not individual booking access. Exact refund amounts, preparation transitions and permission grants remain design work.
 
 ### Multiple responsibilities per employee
 
-P-STAFF assigns WAITER and MANAGER independently per restaurant membership. A dual-role member can use both roles' permissions in that restaurant. Each request checks the active membership and role. A role at another restaurant confers no access. Role assignment remains proposed under D-11. No default assignment, role hierarchy, or general permission engine is specified.
+P-STAFF assigns WAITER and MANAGER independently per restaurant membership. A dual-role member can use both roles' permissions in that restaurant. Each request checks active membership and required Permission. Roles and permissions at another restaurant confer no access. No automatic role inheritance. Default grants and identity mechanism remain open in D-11.

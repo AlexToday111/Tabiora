@@ -12,7 +12,7 @@ Customers need to find a restaurant, reserve a table, and plan dishes before arr
 | --- | --- | --- | --- |
 | Customer | Plan a visit and obtain service | Search/filter restaurants, view information, floor plans and menus, book, pre-order, prepay, call a waiter, and pay the bill | Ownership checks for access to personal bookings/orders; identity mechanism TBD |
 | Waiter | Respond to in-restaurant requests | Receive waiter-call notifications as restaurant staff (FR-014) | Acknowledge and resolve assigned calls; read relevant pre-orders for the assigned restaurant |
-| Manager | Coordinate restaurant operations | Restaurant staff collectively manage reservations and pre-orders (FR-012–FR-013) | Manage restaurant-scoped reservations, pre-orders, and availability; menu editing only if explicitly agreed |
+| Manager | Coordinate restaurant operations | Restaurant staff collectively manage reservations and pre-orders (FR-012–FR-013) | Manage restaurant-scoped reservations, pre-orders, and availability; edit non-POS-owned menu information, initiate eligible refunds, receive initial waiter calls; explicit Permission required |
 
 P-STAFF proposes restaurant-specific Waiter and Manager roles. NFR-006 requires authorization for management. See the [permission matrix](requirements/functional-requirements.md#proposed-staff-permissions) for dual roles and access boundaries.
 
@@ -24,27 +24,27 @@ Customers discover a restaurant and book a table, then may pre-order and prepay.
 
 Tabiora coordinates digital bookings, orders, payments, and calls. The restaurant handles seating, preparation, and service. Procurement, payroll, kitchen scheduling, and guarantees of dish acceptance are outside the current specification.
 
-The Payment Provider and Restaurant/POS are external collaborators. AC-001 and AC-005 govern restaurant integration. AC-002 recommends external card processing. Authority, bill ownership, cancellation, no-show, refund, and food refusal policies remain in the [decision register](requirements/open-questions.md).
+The Payment Provider and Restaurant/POS are external collaborators. AC-001 and AC-005 govern restaurant integration. AC-002 recommends external card processing. Authority, bill ownership, cancellation and refund answers recorded; no-show, food refusal and exact integration/policy details remain in the [decision register](requirements/open-questions.md).
 
 ## Release scope and project scale
 
-Must Have requirements define the candidate MVP. Prototype simulations leave those priorities intact. Should Have and Could Have features remain later candidates, and FR-027 blacklist management is excluded initially. [Functional requirements](requirements/functional-requirements.md)
+Q-12/Q-13 phased delivery: release 1 discovery, filtering, menus, availability, reservation/confirmation/cancellation, dish pre-ordering and basic notifications; release 2 online prepayments, digital bill payments and waiter assistance. Must Have remains product priority, not a claim all Must Have features ship in release 1. Prototype simulations leave priorities intact. Should Have and Could Have features remain later candidates, and FR-027 blacklist management is excluded initially. [Functional requirements](requirements/functional-requirements.md)
 
 ## Target businesses and planning scale
 
 The proposed audience is independent table-service restaurants and table-service branches of small chains. Reservations, pre-orders, and waiter calls drive that choice. Each restaurant is a separate business context (AC-004). Counter-service workflows are a possible future adaptation. Chain-wide administration remains unspecified.
 
-**P-SCALE is illustrative.** Validate the assumptions before release planning or load-test acceptance.
+**P-SCALE uses recorded stakeholder planning estimates (Q-02–Q-09).** Synthetic stress cases remain separate assumptions. Q-10/Q-11 record six-month MVP horizon after approval and estimated RUB 8,000,000 budget.
 
-| Dimension | Illustrative pilot assumption | Validation needed |
+| Dimension | Recorded estimate or synthetic assumption | Validation needed |
 | --- | --- | --- |
-| Geography | One region in one country; actual region/country TBD | Initial service area and restaurant operating times |
-| Businesses | About 20 table-service restaurants, independent businesses and/or small-chain branches | Restaurant count, grouping, and onboarding variation |
-| Tables | About 30 tables per restaurant; approximately 600 total | Real floor plans, capacities, and turnover |
-| Customer population | About 2,000 customer accounts | Active-customer and retention estimates |
-| Concurrent use | 100 active customer sessions plus 40 staff sessions across the platform | Session activity, device/connectivity mix, and peak pattern |
-| Daily volume | About 500 reservation requests and 300 pre-order creations per day | Accepted/rejected mix, cancellations, and per-restaurant distribution |
-| Peak write workload | Short test bursts of 2 reservation requests/second and 2 pre-order creations/second across the platform | Burst duration and mix; proposed test burst is one minute, not a sustained-demand estimate |
+| Geography | Kazan, Russia | Initial service area and restaurant operating times |
+| Businesses | Approximately 10 mid-range/casual table-service partners; exclude fast food and fine dining initially | Restaurant count, grouping, and onboarding variation |
+| Tables | Synthetic example: 30 tables per restaurant, about 300 total (not stakeholder estimate) | Real floor plans, capacities, and turnover |
+| Customer population | Approximately 1,000 registered customers | Active-customer and retention estimates |
+| Concurrent use | Approximately 30 concurrent customers and 10 concurrent staff across platform | Session activity, device/connectivity mix, and peak pattern |
+| Daily volume | Approximately 100 reservation requests and 100 pre-orders per day | Accepted/rejected mix, cancellations, and per-restaurant distribution |
+| Peak write workload | Recorded peak: up to 3× average hourly demand; separate synthetic burst: 2 reservation requests/s and 2 pre-order creations/s | Burst duration and mix; proposed test burst is one minute, not a sustained-demand estimate |
 
 Treat sessions, daily volume, and peak rates as separate workload dimensions. Test same-table contention independently of aggregate traffic. Search, menu, payment, and call rates remain TBD.
 
