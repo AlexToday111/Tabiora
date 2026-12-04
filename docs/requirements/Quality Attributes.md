@@ -6,7 +6,7 @@ Definitions:
 - **Proposed evaluation target** — a numerical target suggested as a starting point for measurement, with stated rationale, explicitly not stakeholder-approved.
 - **TBD** — no agreed value; measurement method is defined but acceptance threshold remains open.
 
-Workload reference: **P-SCALE** is an illustrative planning envelope only (synthetic accounts, tables, sessions, daily mix, one-minute bursts). Actual workload is **TBD** under D-08 / Q-06–Q-09.
+Workload reference: P-SCALE records 10 restaurants, 1,000 customers, 30 concurrent customer and 10 Manager sessions, 100 reservations and 100 pre-orders daily, peak 3× average hourly demand (Q-04–Q-09). Synthetic contention/burst cases remain separate test assumptions.
 
 ## 1. Measurement conventions
 
@@ -21,12 +21,12 @@ Unless stated otherwise, latency is reported as **p95 and p99 in seconds**, and 
 | Field | Definition |
 | --- | --- |
 | Start of measurement | Receipt at Tabiora boundary of a **valid** reservation request (customer, restaurant, table, requested interval, guest count). Invalid requests excluded and reported separately. |
-| End of measurement | Definitive response returned to the customer: success, conflict, source-unavailable, or error. |
+| End of measurement | Customer-visible result or explicit PENDING_CONFIRMATION; final approval latency measured separately. |
 | Metric | p95 and p99 latency (s) per outcome; success rate; conflict rate; source-unavailable rate. |
 | Workload & test data | P-SCALE synthetic restaurants/tables; concurrent single-table contention and non-contending reservations mixed; authoritative booking-source integrated or simulated. |
 | Error / external-delay inclusion | Authoritative booking-authority time included in end-to-end. `SOURCE_UNAVAILABLE` is reported as an error outcome, not as a latency sample. Invalid-request treatment reported separately. |
-| Target | **TBD** (D-08 / Q-39). Proposed evaluation target: **p95 ≤ 2 s, p99 ≤ 5 s** end-to-end under normal conditions. Rationale: interactive mobile booking; users typically abandon beyond a few seconds; a 2 s p95 budget forces the authoritative source to respond quickly. This is a proposal, not an approval. |
-| Status | TBD / Proposed evaluation target |
+| Target | 5 s to definitive result or explicit pending under normal operating conditions (Q-39). Final approval latency measured separately. |
+| Status | Recorded; measurement conditions and evidence pending |
 
 ### 2.2 NFR-002 — Waiter-call delivery
 
@@ -35,10 +35,10 @@ Unless stated otherwise, latency is reported as **p95 and p99 in seconds**, and 
 | Start of measurement | Creation of a waiter call (FR-010) with a valid restaurant/table context. |
 | End of measurement | Receipt at the agreed staff endpoint (device-level). **Human acknowledgement is a separate metric** and is not counted as delivery. |
 | Metric | p95 and p99 delivery time (s), including routing/retry; endpoint-receipt success rate; `DELIVERY_FAILED` rate. |
-| Workload & test data | Single call and bursts (e.g. several simultaneous calls within one restaurant minute); WAITER endpoint per restaurant. Offline-endpoint behaviour reported separately. |
+| Workload & test data | Single call and bursts (e.g. several simultaneous calls within one restaurant minute); permitted Manager endpoint per restaurant. Offline-endpoint behaviour reported separately. |
 | Error / external-delay inclusion | Routing/retry time included in end-to-end. `DELIVERY_FAILED` counted as failure, not as slow sample. Human acknowledgement (if measurable) reported separately. |
-| Target | **TBD** (D-08 / Q-42, with D-07 recipient policy). Proposed evaluation target: **p95 ≤ 5 s, p99 ≤ 15 s** end-to-end including routing/retry. Rationale: in-room service interaction; the system-controllable boundary is endpoint receipt, not human response. This is a proposal, not an approval. |
-| Status | TBD / Proposed evaluation target |
+| Target | 3 s to responsible Manager endpoint receipt under normal conditions (Q-42). Human acknowledgement separate. |
+| Status | Recorded; endpoint and measurement conditions pending |
 
 ### 2.3 NFR-003 — Booking and payment availability
 
@@ -49,8 +49,8 @@ Unless stated otherwise, latency is reported as **p95 and p99 in seconds**, and 
 | Metric | Successful-probe fraction over the observation window, reported as **calendar availability** and **excluding-approved-maintenance availability**, separately. Also record: unexpected outage minutes, provider-outage minutes, `UNKNOWN` payment outcomes (counted as pending financial outcome, never as success). |
 | Workload & test data | Agreed probe cadence per boundary; observation window at least the reporting period. Provider-outage scenarios injected separately. |
 | Error / external-delay inclusion | Scheduled maintenance excluded only if announced under the agreed maintenance policy. Unexpected outages and provider outages counted as failures unless separately categorized (and the separate category must be stated). A valid booking conflict counts as a correct response, not a failure. An unreachable authority counts as a service failure. |
-| Target | **TBD** (D-08 / Q-43–Q-44). **24/7 operating window ≠ 100 % uptime** and this document does not claim 99.9 %. Proposed evaluation target for a pilot-scale deployment: **99.5 % calendar-monthly availability excluding approved maintenance, reported separately from including-maintenance availability**, with a stated provider-outage treatment. Rationale: a single-region pilot with external booking and payment dependencies cannot honestly claim 99.9 % without proven redundancy and provider SLAs. This is a proposal, not an approval. |
-| Status | TBD / Proposed evaluation target |
+| Target | At least 99.5% monthly availability excluding announced planned maintenance (Q-43). Prefer 02:00–05:00 local, 48 h advance restaurant notice (Q-44). Report calendar availability separately. |
+| Status | Recorded; infrastructure evidence and probe conditions pending |
 
 ### 2.4 NFR-004 — No double booking
 
@@ -82,10 +82,10 @@ Unless stated otherwise, latency is reported as **p95 and p99 in seconds**, and 
 | --- | --- |
 | Start of measurement | Each request to a management operation (view, manage reservations, manage pre-orders, manage availability, edit menu, receive/acknowledge/resolve calls). |
 | End of measurement | Response observed and any data mutation/leak recorded. |
-| Metric | Count of unauthenticated requests that succeed (target **0**); count of unauthorized-role requests that succeed (target **0**); count of cross-restaurant requests that succeed or leak data (target **0**); count of reads/writes attributed to the wrong restaurant (target **0**). |
-| Workload & test data | Full management-operation matrix × {unauthenticated, unauthorized role, cross-restaurant membership, dual-role membership, WAITER-only, MANAGER-only}; approved role matrix once assigned under D-11. |
+| Metric | Count of unauthenticated requests that succeed (target **0**); count of unauthorized-permission requests that succeed (target **0**); count of cross-restaurant requests that succeed or leak data (target **0**); count of reads/writes attributed to the wrong restaurant (target **0**). |
+| Workload & test data | Full management-operation matrix × {unauthenticated, missing Permission, cross-restaurant membership, service-call-only grants, booking-only grants, combined grants}; approved default Permission grants once assigned under D-11. |
 | Error / external-delay inclusion | Not latency-relevant. Any successful breach is a failure, independent of performance. |
-| Target | **Zero** breaches. Approved as invariant from NFR-006 and AC-004; role matrix and identity mechanism TBD. |
+| Target | **Zero** breaches. Approved as invariant from NFR-006 and AC-004; default grants and identity mechanism TBD. |
 | Status | Approved (invariant) |
 
 ### 2.7 NFR-007 / AC-003 — Mobile usability
@@ -97,8 +97,8 @@ Unless stated otherwise, latency is reported as **p95 and p99 in seconds**, and 
 | Metric | Task completion rate per device profile; count of clipped controls; count of unreadable error messages; latency of task-level completion (reported separately from NFR-001/009/010 boundaries). |
 | Workload & test data | Agreed device/OS/browser/viewport/connectivity matrix (D-08 / Q-45); touch-based interaction; exact versions recorded. |
 | Error / external-delay inclusion | Network conditions on the agreed matrix must be stated. Failures caused by external sources must be shown as readable error outcomes, not as blank screens. |
-| Target | **TBD** for matrix and accessibility criteria. Proposed evaluation target: **100 % of core tasks completable on every matrix device, zero clipped controls, readable failure messages throughout**. Rationale: below 100 % completion means at least one supported device cannot perform a Must Have task. This is a proposal, not an approval. |
-| Status | TBD / Proposed evaluation target |
+| Target | Android/iOS modern mobile browsers; latest two major versions of Chrome, Safari, Firefox and Edge (Q-45). Proposed usability check: all selected release journeys completable, no clipped controls, readable errors. |
+| Status | Browser scope recorded; exact device matrix and usability thresholds proposed |
 
 ### 2.8 NFR-008 — Logging / observability
 
@@ -121,8 +121,8 @@ Unless stated otherwise, latency is reported as **p95 and p99 in seconds**, and 
 | Metric | p95 and p99 latency (s) per outcome; outcome distribution; external-lookup time reported separately. |
 | Workload & test data | Filter mix agreed under D-01/Q-14; dataset per P-SCALE; traffic/concurrency and network profile stated. |
 | Error / external-delay inclusion | External lookup time included in end-to-end; failures reported as an outcome, not as fast samples. |
-| Target | **TBD** (D-08 / Q-40). Proposed evaluation target: **p95 ≤ 1.5 s, p99 ≤ 3 s** end-to-end under normal conditions. Rationale: search is the discovery entry point; slower first response pushes users out of the funnel before restaurant pages load. This is a proposal, not an approval. |
-| Status | TBD / Proposed evaluation target |
+| Target | 5 s to displayed search results under normal network conditions (Q-40). |
+| Status | Recorded; measurement conditions pending |
 
 ### 2.10 NFR-010 — Menu latency
 
@@ -133,8 +133,8 @@ Unless stated otherwise, latency is reported as **p95 and p99 in seconds**, and 
 | Metric | p95 and p99 latency (s) for initial usable menu; p95 and p99 for full multimedia completion; unavailable-menu error rate. |
 | Workload & test data | Menu/media sizes agreed under D-12/Q-46; definition of “normal conditions” and network profile stated; dataset per P-SCALE. |
 | Error / external-delay inclusion | Unavailable menu data must surface as an explicit error outcome, not as an empty menu. |
-| Target | **TBD** (D-08 / Q-41). Proposed evaluation target: **p95 ≤ 2 s** for initial usable menu; **p95 ≤ 5 s** for full multimedia completion under normal conditions. Rationale: menu is a prerequisite for pre-order; initial usable content should not wait on large media. This is a proposal, not an approval. |
-| Status | TBD / Proposed evaluation target |
+| Target | 3 s to usable essential menu content (names, descriptions, prices, allergens) under normal network conditions (Q-41). Media loads progressively. |
+| Status | Recorded; measurement conditions pending |
 
 ### 2.11 NFR-011 / AC-004 — Multi-restaurant architecture
 
@@ -145,7 +145,7 @@ Unless stated otherwise, latency is reported as **p95 and p99 in seconds**, and 
 | Metric | Configuration changes required (count and type); core-code changes required (target **0**); cross-restaurant operations that succeed or leak data (target **0**). |
 | Workload & test data | Realistic second-restaurant dataset under P-SCALE; attempted access with a first-restaurant membership against second-restaurant resources. |
 | Error / external-delay inclusion | Not latency-relevant. Any core-code change needed to add the second restaurant is a failure of the stated capability (accepted as long as the acceptance boundary is stated). |
-| Target | **Zero** cross-restaurant breaches; **zero** core-code changes** required for a second restaurant within the agreed onboarding boundary (D-01/D-02). Accepted as capability; boundary TBD. |
+| Target | **Zero** cross-restaurant breaches; **zero** core-code changes required for a second restaurant within the agreed onboarding boundary (D-01/D-02). Accepted as capability; boundary TBD. |
 | Status | Approved (invariant) / Partial |
 
 ### 2.12 NFR-012 — Adaptive multimedia
@@ -157,14 +157,14 @@ Unless stated otherwise, latency is reported as **p95 and p99 in seconds**, and 
 | Metric | Correct detail level selected per profile; fallback availability (yes/no); completion outcome. |
 | Workload & test data | Profiles agreed under D-12/Q-46; throttle levels stated. |
 | Error / external-delay inclusion | Fallback is a success only when it matches an agreed profile; otherwise it is a failure. |
-| Target | **TBD**. |
-| Status | TBD |
+| Target | Essential text menu remains accessible on slow/unstable connections; compressed progressive images and optional multimedia; simplified text fallback (Q-46). |
+| Status | Behavior recorded; throttle thresholds pending |
 
 ## 3. Focus-area call-outs
 
 ### 3.1 Reservation response (NFR-001)
 
-Measure at the Tabiora boundary, not inside the service. Include authoritative booking-source time in the end-to-end figure; report source-unavailable separately. Do not claim a target until D-08 records it; use the Proposed evaluation target above only as a **measurement benchmark**, and label it as such in any report.
+Measure at the Tabiora boundary, not inside the service. Include authoritative booking-source time in the end-to-end figure; report source-unavailable separately. Apply recorded Q-39 target; report p95/p99 as diagnostic statistics, not approved percentile acceptance thresholds.
 
 ### 3.2 Waiter-call delivery (NFR-002)
 
@@ -179,11 +179,11 @@ Three distinct events must be reported: **dispatch**, **endpoint receipt**, **hu
 - Unexpected outages and provider outages, separately.
 - `UNKNOWN` payment outcomes, counted as pending financial outcome — never as success.
 
-No numerical availability target is Approved. 99.9 % is not claimed anywhere in this document.
+Q-43 records 99.5% monthly availability excluding announced planned maintenance. The earlier Google Docs 99.9% proposal is superseded as a stakeholder target; no measured availability is claimed.
 
 ### 3.4 Search and menu latency (NFR-009, NFR-010)
 
-Measure at receipt-to-return boundaries, outcome-aware. Report p95 and p99; report external-lookup time separately from internal processing time. Initial usable menu and full multimedia completion are separate metrics and must be reported separately.
+Measure customer-visible search results and usable menu, outcome-aware. Record service-side timings separately. Report p95 and p99; report external-lookup time separately from internal processing time. Initial usable menu and full multimedia completion are separate metrics and must be reported separately.
 
 ### 3.5 Security (NFR-005, NFR-006)
 
@@ -191,25 +191,25 @@ Security verification is **invariant-based**, not percentile-based. Zero insecur
 
 ### 3.6 Multi-restaurant access (NFR-006, AC-004, NFR-011)
 
-Every management operation is tested against: unauthenticated, unauthorized role, cross-restaurant membership, dual-role membership in one restaurant, and a different role set in another restaurant. **No role assignment crosses restaurant boundaries.** The acceptance criterion is **zero successful cross-restaurant operations**; the second-restaurant onboarding must require **zero core-code changes** within the agreed boundary.
+Every management operation is tested against: unauthenticated, missing Permission, cross-restaurant membership, service-only, booking-only, combined grants and different grants in another restaurant. **No Permission assignment crosses restaurant boundaries.** The acceptance criterion is **zero successful cross-restaurant operations**; the second-restaurant onboarding must require **zero core-code changes** within the agreed boundary.
 
-## 4. What would move a target from Proposed to Approved
+## 4. Acceptance conditions and approval of remaining proposals
 
-For each Proposed evaluation target, approval requires a decision record under the relevant D-ID (D-08 mainly, plus D-02, D-04, D-07, D-12) containing: selected value, rationale, owner, date, observation window, workload, network profile, percentile choice, and affected FR/NFR/AC references. Until then, any report using these numbers must label them **Proposed evaluation target — not approved**, and must not present them in a Final PDF or stakeholder deck as agreed NFRs.
+Recorded Q-39–Q-46 targets supersede earlier conflicting numerical proposals. For any stricter internal benchmark or remaining proposed threshold, approval requires a decision record under the relevant D-ID (D-08 mainly, plus D-02, D-04, D-07, D-12) containing: selected value, rationale, owner, date, observation window, workload, network profile, percentile choice, and affected FR/NFR/AC references. Until then, any report using these numbers must label them **Proposed evaluation target — not approved**, and must not present them in a Final PDF or stakeholder deck as agreed NFRs.
 
 ## 5. Status summary
 
 | NFR / AC | Focus area | Target value | Status |
 | --- | --- | --- | --- |
-| NFR-001 | Reservation response | p95 ≤ 2 s, p99 ≤ 5 s (proposed) | TBD / Proposed |
-| NFR-002 | Waiter-call delivery | p95 ≤ 5 s, p99 ≤ 15 s (proposed) | TBD / Proposed |
-| NFR-003 | Booking/payment availability | 99.5 % excl. maintenance (proposed); 24/7 ≠ 100 % | TBD / Proposed |
+| NFR-001 | Reservation response | 5 s to definitive result or explicit pending under normal operating conditions (Q-39). Final approval latency measured separately. | Recorded; measurement conditions and evidence pending |
+| NFR-002 | Waiter-call delivery | 3 s to responsible Manager endpoint receipt under normal conditions (Q-42). Human acknowledgement separate. | Recorded; endpoint and measurement conditions pending |
+| NFR-003 | Booking/payment availability | At least 99.5% monthly availability excluding announced planned maintenance (Q-43). Prefer 02:00–05:00 local, 48 h advance restaurant notice (Q-44). Report calendar availability separately. | Recorded; infrastructure evidence and probe conditions pending |
 | NFR-004 | No double booking | ≤ 1 CONFIRMED under concurrent conflict | Approved invariant |
 | NFR-005 | Encryption | 0 insecure paths; 0 secrets in logs | Approved invariant |
 | NFR-006 / AC-004 | Auth / multi-restaurant | 0 cross-restaurant or unauthorized successes | Approved invariant |
-| NFR-007 / AC-003 | Mobile usability | 100 % task completion, 0 clipped controls (proposed) | TBD / Proposed |
+| NFR-007 / AC-003 | Mobile usability | Android/iOS modern mobile browsers; latest two major versions of Chrome, Safari, Firefox and Edge (Q-45). Proposed usability check: all selected release journeys completable, no clipped controls, readable errors. | Browser scope recorded; exact device matrix and usability thresholds proposed |
 | NFR-008 | Logging / observability | 100 % traceability of agreed events; 0 secrets | Approved invariant / Partial |
-| NFR-009 | Search latency | p95 ≤ 1.5 s, p99 ≤ 3 s (proposed) | TBD / Proposed |
-| NFR-010 | Menu latency | initial p95 ≤ 2 s; multimedia p95 ≤ 5 s (proposed) | TBD / Proposed |
+| NFR-009 | Search latency | 5 s to displayed search results under normal network conditions (Q-40). | Recorded; measurement conditions pending |
+| NFR-010 | Menu latency | 3 s to usable essential menu content (names, descriptions, prices, allergens) under normal network conditions (Q-41). Media loads progressively. | Recorded; measurement conditions pending |
 | NFR-011 | Multi-restaurant architecture | 0 core-code changes; 0 cross-restaurant breaches | Approved invariant / Partial |
-| NFR-012 | Adaptive media | TBD | TBD |
+| NFR-012 | Adaptive media | Essential text menu remains accessible on slow/unstable connections; compressed progressive images and optional multimedia; simplified text fallback (Q-46). | Behavior recorded; throttle thresholds pending |
