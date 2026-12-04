@@ -1,16 +1,12 @@
 # Project description and elicitation evidence
 
-## Earliest preserved project description
+## Original project brief · Restosam
 
-The following four paragraphs are reproduced from [Team 7’s initial overview, 690ad20](https://github.com/AlexToday111/Tabiora/blob/690ad20/docs/overview.md). The independently issued instructor handout was unavailable. The historical product vision precedes the phased allocation in Q-12/Q-13.
+Original wording supplied by the project team on 4 December 2026. Tabiora is the team’s project name. The commercial release split is defined by Q-12/Q-13.
 
-It must allowcustomers to book a table and order dishes for a specific time, with prepayment by bank card or via a payment system. By the time they arrive at the restaurant, everything will be ready.
+> Restosam Are you familiar with long waits, struggling to find a waiter, slow service and poor quality? The system currently under development is designed to resolve these issues. It must allow customers to book a table and order dishes for a specific time, with prepayment by bank card or via a payment system. By the time they arrive at the restaurant, everything will be ready. Bookings can be made using a floor plan showing the layout, table locations, and the current and average occupancy for that day of the week. When selecting dishes for pre-ordering, customers can view a multimedia menu (with varying levels of detail depending on connection speed) and receive advice on choosing dishes. In addition, it is necessary to provide the option to select a restaurant based on the range of dishes they would like to have for dinner or lunch, price, distance and other parameters. Inside the restaurant, customers should be able to call a waiter via their phone and pay the bill. The system tracks and logs the customer’s actions and, based on this, creates a preferences profile and suggests where to go and what to eat tomorrow or later in the week.
 
-Bookings can be made using a floor plan showing the layout, table locations, and the current and average occupancy for that day of the week. When selecting dishes for pre-ordering, customers can view a multimedia menu (with varying levels of detail depending on connection speed) and receive advice on choosing dishes.
-
-In addition, it is necessary to provide the option to select a restaurant based on the range of dishes they would like to have for dinner or lunch, price, distance and other parameters.
-
-Inside the restaurant, customers should be able to call a waiter via their phone and pay the bill. The system tracks and logs the customer’s actions and, based on this, creates a preferences profile and suggests where to go and what to eat tomorrow or later in the week.
+[Early team transcription at 690ad20](https://github.com/AlexToday111/Tabiora/blob/690ad20/docs/overview.md).
 
 ## Mock records
 

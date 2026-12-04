@@ -1,6 +1,6 @@
 # Tabiora Diagram Assets
 
-The collection contains 21 editable source/PNG pairs. Figures 6.4 and 6.5 use the compact booking and payment views below. The full sequences retain all exception paths. The original 18 exports and the added deployment diagram were also checked in [run 47387805422](https://github.com/AlexToday111/Tabiora/actions/runs/47387805422).
+The collection contains 21 editable source/PNG pairs. Figures 6.4 and 6.5 use compact booking and payment sequences; the full engineering sequences retain the remaining paths. Every checked-in PNG matches the reviewed artifact from [render run 47389595620](https://github.com/AlexToday111/Tabiora/actions/runs/47389595620) byte for byte.
 
 ## Files
 

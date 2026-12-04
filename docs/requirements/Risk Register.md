@@ -25,7 +25,7 @@ Residual risk = likelihood × impact **after** the listed mitigation is in place
 
 ## 2. Risk register
 
-Updated 2026-12-04 against recorded Q-answers and unified Manager model. Original risk IDs, impact categories and proposed owners retained; re-scoring is a design-stage proposal awaiting team review.
+Updated 4 December 2026 against the elicitation answers and Manager model. Each risk has one proposed accountable owner. Ratings are planning assessments, subject to team review.
 
 | Risk ID | Event / cause | Probability | Impact | Mitigation | Detection / monitoring | Owner (proposed) | Residual risk |
 | --- | --- | --- | --- | --- | --- | --- | --- |
