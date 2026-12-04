@@ -105,7 +105,7 @@ These design areas contain recorded answers and selected project policies; remai
 | D-08 | Quality measurements and workload | Targets recorded; measurement conditions open | Q-06–Q-09/Q-39–Q-45 workload, latency, availability, maintenance and device targets. Percentile, precise normal profiles, probe cadence and evidence open. | NFR-001–NFR-011 |
 | D-09 | Personalization and optional visit enhancements | Answers recorded; details open | Q-37/Q-38/Q-47 optional feature behavior and retention/access. Selection, evaluation, retention schedule and consent mechanism open. | FR-015, FR-017–FR-019, FR-022–FR-026 |
 | D-10 | Restaurant content ownership | Answer recorded; contract open | Q-21 manager-owned non-POS information; synchronize POS-owned menu/prices. Source mapping and freshness open. | FR-003–FR-006, AC-005 |
-| D-11 | Restaurant-specific employee role sets | Project Permission model selected; grants open | Q-33a/b management actions; Q-33c project clarification: anonymous availability only. Membership, roles and explicit Permission sets; default grants/identity open. | FR-012–FR-014, NFR-006, AC-004 |
+| D-11 | Unified restaurant-scoped Manager permissions | Project Permission model selected; grants open | Q-33a/b management actions; Q-33c project clarification: anonymous availability only. Manager membership and explicit Permission sets; default grants/identity open. | FR-012–FR-014, NFR-006, AC-004 |
 | D-12 | Adaptive multimedia overlap | Answer recorded; thresholds open | Q-46 text fallback and optional progressive media; priorities retained. Connection thresholds open. | FR-016, NFR-012 |
 | D-13 | Unapproved legacy details | Deferred in part | Loyalty, generic login APIs, tax/discount algorithms and food-refusal details remain unapproved. Refund scope recorded by Q-31/Q-32; release timing and exact execution contract open. | FR-007–FR-008, FR-020–FR-021 |
 
@@ -116,7 +116,7 @@ Owner: project user, confirmed in design discussion; not newly asserted external
 | Decision | Selection and rationale | Traceability |
 | --- | --- | --- |
 | D-02 | Restaurant-specific automatic POS/manual manager confirmation; one atomic authority avoids conflicts. | Q-15a/Q-20, FR-005, NFR-004, ADR-001 |
-| D-11 | Restaurant-scoped Permission set alongside roles; supports multiple responsibilities and least privilege. | Q-17/Q-33a/b, FR-012–FR-014, NFR-006, AC-004 |
+| D-11 | One Manager employee type with restaurant-scoped Permission set; replaces separate Waiter/Manager roles. Supports multiple responsibilities and least privilege. Clarified by project owner on 2026-12-04 following instructor discussion. | Q-17/Q-33a/b, FR-012–FR-014, NFR-006, AC-004 |
 | D-07 | Retain WaiterCall naming; existing domain language. | Q-34/Q-35, FR-010, FR-014 |
 | D-04 | Separate Refund from Payment; preserves payment truth and independent refund lifecycle. | Q-31/Q-32, FR-008, FR-013, NFR-008 |
 | D-03 | Late change requires restaurant approval; preserve original until atomic change succeeds. | Q-24/Q-25, FR-020, NFR-004 |
@@ -129,7 +129,7 @@ Owner: project user, confirmed in design discussion; not newly asserted external
 | P-BOOK | Atomic booking; capacity/interval checks; finite independent reservation lifecycle | Proposed; D-02–D-03 |
 | P-PAY | Quoted pre-orders; cancellation/abandonment; provider outcomes, reconciliation and ineligible late-success review | Proposed; D-03–D-05 |
 | P-INTEGRATION | Independent acknowledged restaurant delivery and recoverable effects | Proposed; D-02, D-06 |
-| P-STAFF | Role and Permission sets per employee/restaurant; WAITER and MANAGER can coexist | Proposed; D-07, D-10–D-11 |
+| P-STAFF | One Manager membership per employee/restaurant; explicit Permission set determines duties | Proposed; D-07, D-10–D-11 |
 | P-CALL | Routed notification, receipt, acknowledgement and resolution | Proposed; D-07–D-08 |
 | P-SCALE | Recorded pilot workload in overview plus separately labelled synthetic stress assumptions | Q-04–Q-09; D-01, D-08 |
 
@@ -137,7 +137,7 @@ State labels are owned by the [proposed lifecycle model](functional-requirements
 
 ## Recorded modelling revisions
 
-The focused models define POSIntegration, separate orchestration from provider and delivery outcomes, and distinguish checkout abandonment from rejection or timeout. In response to instructor feedback, [P-STAFF](functional-requirements.md#multiple-responsibilities-per-employee) allows multiple roles on one restaurant membership. The [methodology](../development/methodology.md) uses one Scrum backlog and Sprint cycle.
+The focused models define POSIntegration, separate orchestration from provider and delivery outcomes, and distinguish checkout abandonment from rejection or timeout. In response to instructor feedback, [P-STAFF](functional-requirements.md#multiple-responsibilities-per-employee) allows multiple responsibilities through permissions on one Manager membership. The [methodology](../development/methodology.md) uses one Scrum backlog and Sprint cycle.
 
 ## Decision completion rule
 

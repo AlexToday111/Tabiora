@@ -4,7 +4,7 @@
 
 ## Design assumptions
 
-The [baseline](architecture-baseline.md) defines invariants. See the [proposed lifecycle model](../requirements/functional-requirements.md#proposed-lifecycle-model) for states and the [permission matrix](../requirements/functional-requirements.md#proposed-staff-permissions) for staff roles.
+The [baseline](architecture-baseline.md) defines invariants. See the [proposed lifecycle model](../requirements/functional-requirements.md#proposed-lifecycle-model) for states and the [permission matrix](../requirements/functional-requirements.md#proposed-staff-permissions) for Manager permissions. Existing PNGs are stale until regeneration.
 
 ## Table reservation
 
@@ -70,7 +70,7 @@ FR-011 bill settlement is a separate flow. [UC-06](../requirements/use-cases.md#
 
 **Start:** customer requests service in a validated restaurant/table context. **End:** rejected context, explicit delivery failure, or a retained call progressing through staff acknowledgement/resolution. **Traceability:** UC-04, FR-010/FR-014, NFR-002/NFR-006.
 
-CallService routes through StaffNotifier. Endpoint receipt gives `NOTIFIED`. Staff with the WAITER role in the active restaurant can record `ACKNOWLEDGED` and `RESOLVED`. Failed or unknown receipt leaves `DELIVERY_FAILED`. Any reroute retains the call reference. Context, timing, and no-response escalation remain open under D-07/D-08. [Staff permissions](../requirements/functional-requirements.md#proposed-staff-permissions)
+CallService routes through StaffNotifier. Endpoint receipt gives `NOTIFIED`. Manager with HANDLE_WAITER_CALL in the active restaurant can record `ACKNOWLEDGED` and `RESOLVED`; initial and repeat notification target a manager with RECEIVE_WAITER_CALL. Failed or unknown receipt leaves `DELIVERY_FAILED`. Any reroute retains the call reference. Verify active visit by restaurant/table QR or manual fallback; exact retry timing remains open. [Staff permissions](../requirements/functional-requirements.md#proposed-staff-permissions)
 
 ## Consistency and source coverage
 

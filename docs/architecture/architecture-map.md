@@ -19,7 +19,7 @@ Traceability: smartphone access (AC-003), staff operations (FR-012–FR-014, NFR
 | Reservation | One coordinated authority determines whether a table and interval can be committed. Restaurant POS or designated central reservation system fulfils `BookingAuthority` (Q-20). Tabiora stores pending requests and authoritative references; manual manager approval and automatic POS mode use the same atomic commit. An overlap returns `CONFLICT`, invalid input returns `INVALID`, and an unobtainable authoritative result returns `SOURCE_UNAVAILABLE`. Only authoritative evidence establishes `CONFIRMED`. | FR-004–FR-005, NFR-004, AC-001, AC-004–AC-005, [ADR-001](adr/adr-001-authoritative-booking.md) |
 | `Payment` and `PreOrder` | The Payment Provider is the source of verifiable financial outcomes. Tabiora tracks payment attempts and evaluates pre-order and visit eligibility. The restaurant bill follows UC-06; POS owns the final bill (Q-22). Tabiora retains quoted/versioned snapshots and does not change the original bill. | FR-007–FR-008, FR-011, NFR-005, NFR-008, AC-002, [ADR-002](adr/adr-002-verified-payment-and-restaurant-handoff.md) |
 | `Refund` | Tabiora owns request/attempt state and reserved refundable balance; payment provider owns verified refund outcome. Original Payment status remains immutable. | Q-31/Q-32, FR-008, FR-013, NFR-008, ADR-002 |
-| `RestaurantStaff` / `Permission` | Tabiora owns restaurant-scoped membership and explicit grants; anonymous users receive availability projection only. | Q-33, NFR-006, AC-004 |
+| `Manager` / `Permission` | Tabiora owns restaurant-scoped membership and explicit grants; anonymous users receive availability projection only. | Q-33, NFR-006, AC-004 |
 | `DeliveryStatus` | Tabiora tracks restaurant handoff separately. Agreed Restaurant/POS acknowledgement establishes `DELIVERED`. D-06 governs acknowledgement and recovery. | FR-009, AC-005–AC-006, P-INTEGRATION, [ADR-002](adr/adr-002-verified-payment-and-restaurant-handoff.md) |
 | `WaiterCall` | Tabiora retains the call. Endpoint receipt establishes `NOTIFIED` under P-CALL. An authorized staff member with handling Permission in that restaurant establishes `ACKNOWLEDGED`. Manager receives initial/repeat notification (Q-34/Q-35); exact retry schedule remains proposed. | FR-010, FR-014, NFR-002, NFR-006, AC-004 |
 
@@ -29,7 +29,7 @@ Proposed PostgreSQL persistence stores Tabiora-owned records, pending requests, 
 
 | Component | Responsibility / contract |
 | --- | --- |
-| Application API and access control | Validate customer ownership, active membership and explicit Permission on each action. Public discovery and availability projections expose no individual booking. |
+| Application API and access control | Validate customer ownership, active Manager membership and explicit Permission on each action. Public discovery and availability projections expose no individual booking. |
 | Discovery/content | POS-managed menu/prices synchronized; manager maintains non-POS-owned content/floor plan. Cache external source, version and retrieval time; availability preview is advisory. |
 | BookingService / BookingAuthority | Coordinate per-restaurant confirmation mode, pending requests, createIfAvailable(requestId, restaurant, table, interval, guestCount), changeIfAvailable and authoritative lookup; no independent local commit. |
 | Order / Payment / Refund | Maintain order/quote and local payment/refund attempts. PaymentProviderPort initiate, verify, query and refund operations use stable references. POS bill flow is separate. |

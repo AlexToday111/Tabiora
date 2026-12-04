@@ -92,7 +92,7 @@ Agree the device, OS, browser, viewport, accessibility, and network matrix under
 | --- | --- | --- |
 | Performance | Response and notification times at the boundaries defined above, under an explicit workload | Outcome-aware latency distributions; recorded 5s/3s targets; percentile and normal test conditions TBD |
 | Reliability | No conflicting confirmed booking, truthful payment outcomes, recoverable handoff, and bounded abandoned checkout lifecycle | Concurrency, timeout, late-result, cancellation-race, and failure-injection scenarios under P-BOOK/P-PAY |
-| Security | Authorized restaurant-scoped operations and sensitive data protected in transit | Role-set and cross-restaurant denial tests; encrypted-path checks |
+| Security | Authorized restaurant-scoped operations and sensitive data protected in transit | Permission-set and cross-restaurant denial tests; encrypted-path checks |
 | Observability | Trace a reservation, order, attempt, call, and restaurant handoff through relevant state changes | NFR-008 correlation records, failed-delivery/UNKNOWN/REVIEW_REQUIRED visibility; retention/alert thresholds TBD |
 | Testability | Reproduce source outages, conflicts, duplicate/late events, expiry, and different staff assignments without real charges | Controlled prototype/provider/POS simulations; production integration evidence remains separate |
 | Scalability | Add separate restaurants and evaluate increasing customers, sessions, request rates, and integration variation | Load/isolated-access tests based on a declared workload, not a generic medium-scale label |
@@ -103,4 +103,4 @@ Use [P-SCALE](../overview.md#target-businesses-and-planning-scale) for synthetic
 
 Additionally test: cancel before any payment attempt; leave a draft until its finite proposed expiry; close the app after initiation; expire/cancel the visit before a late verified success; and recover unfinished effects without rebooking or duplicate fulfilment. An expired/cancelled order receiving payment success must enter REVIEW_REQUIRED rather than disappearing or being fulfilled automatically.
 
-A role test must distinguish WAITER-only, MANAGER-only, both roles in one restaurant, and a different role set in another restaurant. No role or Permission assignment crosses restaurant boundaries. Also test a manager with/without each sensitive permission, duplicate/unknown refunds against refundable balance, and concurrent manual approvals against the same authoritative table.
+Test Manager with service-call permissions only, reservation-management permissions only, both, and different grants in another restaurant. No Permission assignment crosses restaurant boundaries. Also test a manager with/without each sensitive permission, duplicate/unknown refunds against refundable balance, and concurrent manual approvals against the same authoritative table.

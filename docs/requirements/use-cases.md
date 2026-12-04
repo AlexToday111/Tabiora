@@ -1,6 +1,6 @@
 # Use Cases
 
-**Design specification.** Priorities follow the [functional requirements](functional-requirements.md). Policies follow the [proposal register](open-questions.md#proposal-register). NFR-006 requires authenticated, authorized management access. See the [permission matrix](functional-requirements.md#proposed-staff-permissions) for restaurant scope and dual roles.
+**Design specification.** Priorities follow the [functional requirements](functional-requirements.md). Policies follow the [proposal register](open-questions.md#proposal-register). NFR-006 requires authenticated, authorized management access. See the [permission matrix](functional-requirements.md#proposed-staff-permissions) for restaurant-scoped Manager permissions. PNG exports remain previous-revision assets until regenerated.
 
 ## General use-case diagram
 
@@ -8,7 +8,7 @@
 
 [Full-size PNG](../../assets/diagrams/use-case-general/use-case-general.png) · [PlantUML source](../../assets/diagrams/use-case-general/use-case-general.puml)
 
-Customer, Waiter, and Manager use Tabiora. Payment Provider and Restaurant/POS are external actors. Filtering extends search; booking includes a conflict check. Prepayment and bill payment are separate use cases.
+Customer and Manager use Tabiora; Manager is the sole employee actor. Payment Provider and Restaurant/POS are external actors. Filtering extends search; booking includes a conflict check. Prepayment and bill payment are separate use cases.
 
 ## Customer use-case diagram
 
@@ -18,13 +18,13 @@ Customer, Waiter, and Manager use Tabiora. Payment Provider and Restaurant/POS a
 
 This focused view covers discovery and booking. The availability preview is advisory; booking checks conflicts at confirmation. Ordering, payment, and waiter calls appear in the general view and the use-case specifications below.
 
-## Waiter use-case diagram
+## Manager service-call use-case diagram
 
-![Waiter use cases](../../assets/diagrams/use-case-waiter/use-case-waiter.png)
+![Manager service-call use cases (previous export)](../../assets/diagrams/use-case-waiter/use-case-waiter.png)
 
 [Full-size PNG](../../assets/diagrams/use-case-waiter/use-case-waiter.png) · [PlantUML source](../../assets/diagrams/use-case-waiter/use-case-waiter.puml)
 
-FR-014 covers notification receipt. Call handling and context-only pre-order read access follow P-CALL and P-STAFF.
+This is a focused view of the same Manager actor, not a separate role. FR-014 receipt, call handling and pre-order access depend on explicit permissions.
 
 ## Manager use-case diagram
 
@@ -32,7 +32,7 @@ FR-014 covers notification receipt. Call handling and context-only pre-order rea
 
 [Full-size PNG](../../assets/diagrams/use-case-manager/use-case-manager.png) · [PlantUML source](../../assets/diagrams/use-case-manager/use-case-manager.puml)
 
-FR-012/FR-013 require staff management. P-STAFF allocates it to Manager. Availability changes depend on D-02, menu editing is a D-10 candidate, and FR-027 remains excluded.
+FR-012/FR-013 require staff management. P-STAFF allocates actions to Manager by Permission. Availability changes depend on D-02, menu editing is a D-10 candidate, and FR-027 remains excluded.
 
 ## Detailed use-case specifications
 
@@ -82,11 +82,11 @@ Flows name the proposals they use. Open targets, deadlines, and business rules r
 
 | Field | Specification |
 | --- | --- |
-| Actor | Customer and Waiter |
-| Preconditions | Customer is in the restaurant; verifying the visit/table context is D-07. Staff access is authorized for that restaurant. Acknowledgement/resolution are P-CALL/P-STAFF proposals. |
+| Actor | Customer and Manager |
+| Preconditions | Customer is in the restaurant; verify active visit by QR code or manual staff fallback (Q-36). Staff access is authorized for that restaurant. Acknowledgement/resolution are P-CALL/P-STAFF proposals. |
 | Trigger | Customer requests waiter assistance. |
-| Main flow | 1. Validate context and create a call reference in CREATED. 2. Route to the relevant restaurant staff. 3. Record endpoint receipt as NOTIFIED. 4. Waiter acknowledges the call, becoming the assigned handler; state becomes ACKNOWLEDGED. 5. Waiter provides service and records RESOLVED. |
-| Alternative flows | Invalid context: reject without creating a call. Notification failure/unknown receipt: retain DELIVERY_FAILED and tell the customer that delivery failed, without claiming a waiter saw it. Re-route only under an agreed policy. Unauthorized or conflicting acknowledgement: reject the mutation and show the current permitted state. No staff response: escalation remains D-07; no response-time promise is invented. |
+| Main flow | 1. Validate context and create a call reference in CREATED. 2. Route to Manager with RECEIVE_WAITER_CALL in the restaurant. 3. Record endpoint receipt as NOTIFIED. 4. Manager with HANDLE_WAITER_CALL acknowledges the call, becoming the assigned handler; state becomes ACKNOWLEDGED. 5. Manager provides service and records RESOLVED. |
+| Alternative flows | Invalid context: reject without creating a call. Notification failure/unknown receipt: retain DELIVERY_FAILED and tell the customer that delivery failed, without claiming a waiter saw it. Repeat notification to Manager under retry policy. Unauthorized or conflicting acknowledgement: reject the mutation and show the current permitted state. No staff response: repeat notification to Manager; show pending, then customer acceptance update (Q-35). Retry timing remains open. |
 | Postconditions | A valid call is retained with its current state and restaurant context. Device receipt, human acknowledgement, and resolution remain distinguishable. |
 | Related requirements | FR-010, FR-014; NFR-002, NFR-006, NFR-008; AC-004 |
 
@@ -96,8 +96,8 @@ Flows name the proposals they use. Open targets, deadlines, and business rules r
 
 | Field | Specification |
 | --- | --- |
-| Actor | Manager as proposed management role; Waiter has proposed context-only pre-order read access. |
-| Preconditions | Authenticated staff member has the required role in the active restaurant membership. One employee can hold both roles; a role at another restaurant gives no access. Approved management-action list is still D-11. |
+| Actor | Manager, with explicit restaurant-scoped permissions. |
+| Preconditions | Authenticated Manager has required Permission in active restaurant membership. Grants in another restaurant confer no access. Exact default grants remain D-11. |
 | Trigger | Incoming reservation/pre-order or staff request to review/manage it. |
 | Main flow | 1. Select an authorized restaurant context. 2. View incoming reservation/pre-order records. 3. Select a permitted action. 4. Validate current state and authorization. 5. Record the accepted change and show the resulting state. Exact management transitions remain TBD and are not claimed as approved. |
 | Alternative flows | Unauthorized/cross-restaurant access: deny without data change. Record changed concurrently: show current state and do not apply a stale action. Availability change: use the common booking authority, never invalidate an existing booking silently. Menu editing: only a candidate pending D-10. Integration unavailable: expose failure/current delivery status. |

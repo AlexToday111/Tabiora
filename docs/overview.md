@@ -11,10 +11,9 @@ Customers need to find a restaurant, reserve a table, and plan dishes before arr
 | Role | Goal | Recorded scope | Proposed allocation requiring validation |
 | --- | --- | --- | --- |
 | Customer | Plan a visit and obtain service | Search/filter restaurants, view information, floor plans and menus, book, pre-order, prepay, call a waiter, and pay the bill | Ownership checks for access to personal bookings/orders; identity mechanism TBD |
-| Waiter | Respond to in-restaurant requests | Receive waiter-call notifications as restaurant staff (FR-014) | Acknowledge and resolve assigned calls; read relevant pre-orders for the assigned restaurant |
 | Manager | Coordinate restaurant operations | Restaurant staff collectively manage reservations and pre-orders (FR-012–FR-013) | Manage restaurant-scoped reservations, pre-orders, and availability; edit non-POS-owned menu information, initiate eligible refunds, receive initial waiter calls; explicit Permission required |
 
-P-STAFF proposes restaurant-specific Waiter and Manager roles. NFR-006 requires authorization for management. See the [permission matrix](requirements/functional-requirements.md#proposed-staff-permissions) for dual roles and access boundaries.
+P-STAFF uses one restaurant-scoped Manager employee type; Permission determines responsibilities, including service calls. NFR-006 requires authorization for management. See the [permission matrix](requirements/functional-requirements.md#proposed-staff-permissions) for permission sets and access boundaries.
 
 ## Main business workflows
 
