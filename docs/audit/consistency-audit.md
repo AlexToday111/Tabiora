@@ -24,7 +24,7 @@ Compared all 20 Google Docs tabs, the 23-page course presentation, the full repo
 
 ## Delivered and verified
 
-The [final report](https://docs.google.com/document/d/1uYLRcOJxa0YR9Lsh4C2f--5P2zQ14fUCAJ1MeqVXjpA/edit) retains the university cover, Team 7 attribution and all 20 tabs. The Google-rendered PDF is 30 pages, down from 60. Six figures cover all four views; 15 additional maintained diagrams remain in the repository. The compact sequence figures preserve the decisive branches and link to engineering detail. The report links to technical revision f5f92f0. See the [criterion-by-criterion assessment](professor-compliance.md) for the Moodle access-verification limitation. All application checks are planned.
+The [final report](https://docs.google.com/document/d/1uYLRcOJxa0YR9Lsh4C2f--5P2zQ14fUCAJ1MeqVXjpA/edit) retains the university cover and Team 7 attribution in one continuous tab. The [20-tab, 30-page pre-layout version](https://docs.google.com/document/d/1ioPGzTegyBBLNs0ujZXH7mC33AbZMZF6CH0UyitkfRM/edit?usp=drivesdk) is recoverable. The single-tab layout rendered at 23 pages during verification. Ten native data tables preserve the source rows and cells. Six centered figures cover all four views; 15 additional maintained diagrams remain in the repository. The compact sequence figures preserve the decisive branches and link to engineering detail. The report links to technical revision f5f92f0. See the [criterion-by-criterion assessment](professor-compliance.md) for the Moodle access-verification limitation. All application checks are planned.
 
 ## Outstanding evidence
 
