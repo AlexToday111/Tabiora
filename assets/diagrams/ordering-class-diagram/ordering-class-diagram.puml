@@ -52,6 +52,25 @@ class Payment {
  +applyVerifiedResult(result)
  +markUnknown()
 }
+class Refund {
+ refundId: Identifier
+ providerReference: String
+ amount: Decimal
+ currency: String
+ status: RefundStatus
+}
+enum RefundStatus <<enumeration>> #FFF0D2 {
+ REQUESTED
+ PROCESSING
+ SUCCEEDED
+ FAILED
+ UNKNOWN
+}
+class RefundService <<application service>> #E1F2E7 {
+ +requestRefund(attemptId, amount, reason)
+ +handleVerifiedRefundResult(event)
+ +reconcileRefund(refundId)
+}
 enum PreOrderStatus <<enumeration>> #FFF0D2 {
  DRAFT
  AWAITING_PAYMENT
@@ -92,6 +111,8 @@ interface PaymentProviderPort <<interface>> #EFE8FA {
  +initiate(attemptId, amount, currency): ProviderResult
  +verifyResult(event): ProviderResult
  +queryStatus(attemptId): ProviderResult
+ +initiateRefund(refundId, attemptId, amount): ProviderResult
+ +queryRefundStatus(refundId): ProviderResult
 }
 interface POSIntegration <<interface>> #EFE8FA {
  +deliverConfirmed(reference): DeliveryResult
@@ -105,6 +126,16 @@ PreOrder "1" -- "0..*" Payment : attempts
 OrderService ..> PreOrder
 OrderService ..> POSIntegration
 PaymentService ..> Payment
+Payment "1" -- "0..*" Refund
+Refund ..> RefundStatus
+RefundService ..> Refund
+RefundService ..> Payment
+RefundService ..> PaymentProviderPort
+note right of Refund
+  Only verified successful payments are refundable.
+  Successful and unresolved refunds must not
+  exceed the original payment amount.
+end note
 PaymentService ..> PaymentProviderPort
 PaymentService ..> OrderService : verified success
 PreOrder ..> PreOrderStatus
