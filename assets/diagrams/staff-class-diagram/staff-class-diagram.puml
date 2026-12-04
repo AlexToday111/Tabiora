@@ -20,10 +20,24 @@ class Customer
 class RestaurantStaff {
  staffId: Identifier
  roles: Set<StaffRole>
+ permissions: Set<Permission>
 }
 enum StaffRole <<enumeration>> #FFF0D2 {
  WAITER
  MANAGER
+}
+enum Permission <<enumeration>> #FFF0D2 {
+ VIEW_RESERVATIONS
+ MANAGE_RESERVATIONS
+ CONFIRM_RESERVATION
+ MANAGE_AVAILABILITY
+ VIEW_PREORDERS
+ MANAGE_PREORDERS
+ ISSUE_REFUND
+ MANAGE_MENU
+ RECEIVE_WAITER_CALL
+ HANDLE_WAITER_CALL
+ MANAGE_STAFF_PERMISSIONS
 }
 class Restaurant {
  restaurantId: Identifier
@@ -61,12 +75,17 @@ User <|-- Customer
 User "1" -- "0..*" RestaurantStaff : restaurant memberships
 Restaurant "1" -- "0..*" RestaurantStaff : authorizes
 RestaurantStaff ..> StaffRole : assigned role set
+RestaurantStaff ..> Permission : assigned permission set
 Customer "1" -- "0..*" WaiterCall : creates
 Restaurant "1" -- "0..*" WaiterCall : context
-RestaurantStaff "0..1" -- "0..*" WaiterCall : handler with WAITER role
-CallService ..> RestaurantStaff : checks WAITER + restaurant
+RestaurantStaff "0..1" -- "0..*" WaiterCall : authorized handler
+CallService ..> RestaurantStaff : checks permission + restaurant
 CallService ..> WaiterCall
 CallService ..> StaffNotifier
-StaffOperationsService ..> RestaurantStaff : checks role + restaurant
+note right of CallService
+  Notify manager first; retry manager if unanswered.
+  Acknowledge and resolve only with permission.
+end note
+StaffOperationsService ..> RestaurantStaff : checks permission + restaurant
 WaiterCall ..> WaiterCallStatus
 @enduml

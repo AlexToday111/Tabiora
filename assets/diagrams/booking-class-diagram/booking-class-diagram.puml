@@ -18,6 +18,11 @@ class Customer {
 }
 class Restaurant {
  restaurantId: Identifier
+ confirmationMode: BookingConfirmationMode
+}
+enum BookingConfirmationMode <<enumeration>> #FFF0D2 {
+ AUTOMATIC
+ MANUAL
 }
 class FloorPlan {
  planId: Identifier
@@ -31,6 +36,7 @@ class Reservation {
  start: DateTime
  end: DateTime
  guestCount: Integer
+ specialRequests: String
  status: ReservationStatus
  deliveryStatus: DeliveryStatus
 }
@@ -40,14 +46,33 @@ enum DeliveryStatus <<enumeration>> #FFF0D2 {
  FAILED
 }
 enum ReservationStatus <<enumeration>> #FFF0D2 {
+ PENDING_CONFIRMATION
  CONFIRMED
+ REJECTED
  CANCELLED
  EXPIRED
+}
+class ReservationChangeRequest {
+ requestId: Identifier
+ newStart: DateTime
+ newEnd: DateTime
+ newGuestCount: Integer
+ newSpecialRequests: String
+ status: ChangeRequestStatus
+}
+enum ChangeRequestStatus <<enumeration>> #FFF0D2 {
+ PENDING_CONFIRMATION
+ APPLIED
+ REJECTED
 }
 class BookingService <<application service>> #E1F2E7 {
  +checkAvailability(tableId, start, end, guestCount): AvailabilityResult
  +createBooking(customerId, tableId, start, end, guestCount): BookingResult
- +changeReservation(reservationId, newStart, newEnd): BookingResult
+ +confirmBooking(reservationId, staffId): BookingResult
+ +rejectBooking(reservationId, staffId)
+ +changeReservation(reservationId, proposedChanges): BookingResult
+ +approveChange(requestId, staffId): BookingResult
+ +rejectChange(requestId, staffId)
  +cancelReservation(reservationId)
  +expireReservation(reservationId)
  +recordDelivery(reference, result)
@@ -55,7 +80,7 @@ class BookingService <<application service>> #E1F2E7 {
 interface BookingAuthority <<interface>> #EFE8FA {
  +checkAvailability(tableId, start, end, guestCount): AvailabilityResult
  +createIfAvailable(customerId, tableId, start, end, guestCount): BookingResult
- +changeIfAvailable(reservationId, newStart, newEnd): BookingResult
+ +changeIfAvailable(reservationId, proposedChanges): BookingResult
 }
 interface POSIntegration <<interface>> #EFE8FA {
  +deliverConfirmed(reference): DeliveryResult
@@ -67,6 +92,16 @@ RestaurantTable "1" -- "0..*" Reservation
 BookingService ..> BookingAuthority : delegates atomic decision
 BookingService ..> Reservation : coordinates
 BookingService ..> POSIntegration : confirmed handoff
+Restaurant ..> BookingConfirmationMode
+Reservation "1" -- "0..*" ReservationChangeRequest
+ReservationChangeRequest ..> ChangeRequestStatus
+BookingService ..> ReservationChangeRequest
 Reservation ..> ReservationStatus
+note right of BookingAuthority
+  Both modes commit through the same authority.
+  Pending manual requests do not block capacity.
+  Late changes preserve the original booking
+  until an authoritative atomic change succeeds.
+end note
 Reservation ..> DeliveryStatus
 @enduml

@@ -1,6 +1,6 @@
 # Class Models
 
-**Proposed logical models.** See the [lifecycle model](../requirements/functional-requirements.md#proposed-lifecycle-model) for state definitions.
+**Proposed logical models (domain revision).** The six project design choices recorded on 2026-12-04 are incorporated below; this does not assert independent stakeholder approval. The PlantUML sources are revised; existing PNGs show the previous baseline until regenerated. Requirements, ADRs, state and sequence diagrams are pending synchronization. See the [lifecycle model](../requirements/functional-requirements.md#proposed-lifecycle-model) for state definitions.
 
 ## How the top-down design was derived
 
@@ -8,9 +8,9 @@ The core workflows in FR-001–FR-014 determine the domain objects and which res
 
 | High-level concept | Decomposition | Reason for the classes/relationships | Supported workflow |
 | --- | --- | --- | --- |
-| Restaurant and seating | Restaurant, FloorPlan, RestaurantTable, Reservation | A floor plan displays tables; a reservation links a customer and one table to an interval. Table identity/capacity is separate from time-dependent availability. Ordinary associations avoid inventing deletion ownership. | UC-01 discovery; UC-02 atomic booking |
-| Planned food and payment | PreOrder, OrderItem, MenuItem, Payment | Items belong to one draft/order, so composition is appropriate. MenuItem remains a referenced product; OrderItem snapshots its quoted price. Payment is an attempt with a provider outcome, not the order itself. | UC-03 draft, checkout exit, payment and late-result handling |
-| Restaurant service | User, RestaurantStaff membership, StaffRole, WaiterCall | A person can have a different set of responsibilities in each restaurant. WAITER and MANAGER roles are data on that membership, not employee subclasses that imply inherited permissions. A call has its own receipt/acknowledgement/resolution lifecycle. | UC-04 call handling; UC-05 staff operations |
+| Restaurant and seating | Restaurant, FloorPlan, RestaurantTable, Reservation, ReservationChangeRequest | A floor plan displays tables; a reservation links a customer and one table to an interval. Table identity/capacity is separate from time-dependent availability. Ordinary associations avoid inventing deletion ownership. | UC-01 discovery; UC-02 atomic booking |
+| Planned food and payment | PreOrder, OrderItem, MenuItem, Payment, Refund | Items belong to one draft/order, so composition is appropriate. MenuItem remains a referenced product; OrderItem snapshots its quoted price. Payment is an attempt with a provider outcome, not the order itself. | UC-03 draft, checkout exit, payment and late-result handling |
+| Restaurant service | User, RestaurantStaff membership, StaffRole, Permission, WaiterCall | A person can have a different set of responsibilities in each restaurant. WAITER and MANAGER roles are data on that membership, not employee subclasses that imply inherited permissions. A call has its own receipt/acknowledgement/resolution lifecycle. | UC-04 call handling; UC-05 staff operations |
 | Later personalization | ActivityLog, PreferenceProfile, Recommendation | Recorded activity, derived preferences and suggested choices are different facts. They remain Should Have concepts, not extra core booking dependencies. | UC-08, FR-017–FR-019 |
 
 BookingService, OrderService, PaymentService, and CallService coordinate those workflows. Operations match the [sequence diagrams](sequence-diagram.md). Ports isolate the authoritative booking decision, provider result, restaurant acknowledgement, and notification receipt.
@@ -31,7 +31,7 @@ The overview shows visit entities and their relationships. Focused views add att
 
 Customer–Reservation and FloorPlan–RestaurantTable are ordinary associations. Availability depends on the requested interval and authoritative reservations. Capacity is a validation input.
 
-BookingService coordinates previews, creation, changes, and delivery recording. BookingAuthority owns the atomic decision under [ADR-001](adr/adr-001-authoritative-booking.md). The proposed `changeReservation` supports FR-020, with contract and deadlines open in D-03. Reservation and handoff use separate [lifecycles](../requirements/functional-requirements.md#proposed-lifecycle-model).
+BookingService coordinates previews, creation, changes, and delivery recording. BookingAuthority owns the atomic decision under [ADR-001](adr/adr-001-authoritative-booking.md). A restaurant selects `AUTOMATIC` (POS confirmation) or `MANUAL` (manager confirmation) mode. The authoritative source remains the POS or designated central reservation system (Q-20); both modes must use its atomic contract. A pending manual request does not reserve capacity in this proposal. Only an authoritative commit creates a confirmed reservation. A rejected request is not a cancelled confirmed booking. A late change (less than two hours before the original arrival time, Q-25) requires restaurant confirmation and atomic revalidation. `ReservationChangeRequest` records proposed changes separately; the original booking remains intact until the change commits. Q-24 permits changes to date/time, party size and special requests, not restaurant. A change at exactly two hours is not late. Reservation and handoff use separate [lifecycles](../requirements/functional-requirements.md#proposed-lifecycle-model).
 
 **Traceability:** FR-004–FR-005, FR-009, FR-012, FR-020; NFR-004; AC-001, AC-004–AC-006.
 
@@ -43,7 +43,7 @@ BookingService coordinates previews, creation, changes, and delivery recording. 
 
 PreOrder owns OrderItems by composition. Drafts may be empty. Submission requires a valid item under P-PAY. An OrderItem references MenuItem and snapshots its quoted unit price. Menu–MenuItem remains an ordinary association.
 
-OrderService validates items, quotes, tracks order state, and coordinates handoff through POSIntegration. PaymentService manages attempts, verification, and reconciliation through PaymentProviderPort. Payment records an attempt. [ADR-002](adr/adr-002-verified-payment-and-restaurant-handoff.md) covers eligibility and late results. [UC-06](../requirements/use-cases.md#uc-06--pay-the-restaurant-bill) covers the separate bill.
+OrderService validates items, quotes, tracks order state, and coordinates handoff through POSIntegration. PaymentService manages attempts, verification, and reconciliation through PaymentProviderPort. Payment records an attempt. A separate `Refund` records a requested return against a verified successful payment, with amount, currency, provider reference and an independent proposed lifecycle (`REQUESTED`, `PROCESSING`, `SUCCEEDED`, `FAILED`, `UNKNOWN`). Refund eligibility follows Q-31/Q-32 and the restaurant policy; partial refunds are a model capability, not a blanket entitlement. No more than the verified paid amount may be refunded, including pending or unknown refund attempts in the reserved refundable balance. Provider-confirmed outcomes are authoritative; duplicates must be idempotent and unresolved outcomes reconciled. A refund does not overwrite the original payment status. [ADR-002](adr/adr-002-verified-payment-and-restaurant-handoff.md) covers eligibility and late results. [UC-06](../requirements/use-cases.md#uc-06--pay-the-restaurant-bill) covers the separate bill.
 
 **Traceability:** FR-006–FR-009; FR-011 integration concept only; NFR-005, NFR-008; AC-002, AC-005–AC-006.
 
@@ -53,9 +53,9 @@ OrderService validates items, quotes, tracks order state, and coordinates handof
 
 [Full-size PNG](../../assets/diagrams/staff-class-diagram/staff-class-diagram.png) · [PlantUML](../../assets/diagrams/staff-class-diagram/staff-class-diagram.puml)
 
-Customer specializes User. RestaurantStaff links a person to a restaurant and its assigned StaffRole set. WAITER and MANAGER are roles on the membership. The [permission matrix](../requirements/functional-requirements.md#proposed-staff-permissions) defines their scopes and candidate actions.
+Customer specializes User. RestaurantStaff links a person to a restaurant and its assigned StaffRole set. WAITER and MANAGER remain role labels on the membership, with independently assigned restaurant-scoped `Permission` values for actual authorization. A manager may also hold waiter permissions; manager status does not automatically grant all permissions. The [permission matrix](../requirements/functional-requirements.md#proposed-staff-permissions) defines their scopes and candidate actions.
 
-CallService coordinates call creation, routing, acknowledgement, and resolution. StaffNotifier reports endpoint receipt or failure. StaffOperationsService checks restaurant membership and role before applying management actions. Exact transitions remain open in D-11.
+CallService coordinates call creation, routing, acknowledgement, and resolution. StaffNotifier reports endpoint receipt or failure. StaffOperationsService checks active restaurant membership and the permission required for each action. Initial call routing and re-notification target the manager (Q-34/Q-35); only explicitly authorized staff may acknowledge or resolve. The public availability projection exposes table availability for a selected interval, not individual reservation records; booking, order creation and management require authorization (Q-33c clarified by the project choice). The exact permission assignment and escalation timing remain open.
 
 **Traceability:** FR-010, FR-012–FR-014, FR-027; NFR-002, NFR-006; AC-004.
 
@@ -66,7 +66,7 @@ Identifier and DateTime are logical types. Protocol and error formats remain TBD
 | Result | Meaning |
 | --- | --- |
 | AvailabilityResult | Table available or unavailable, `INVALID` input, or `SOURCE_UNAVAILABLE` when the authoritative preview cannot be obtained. |
-| BookingResult | `CONFIRMED` with a reservation reference, `CONFLICT`, `INVALID`, or `SOURCE_UNAVAILABLE`. See [ADR-001](adr/adr-001-authoritative-booking.md). |
+| BookingResult | `PENDING_CONFIRMATION` with a request reference, `CONFIRMED` with an authoritative reservation reference, `REJECTED` (manager denial), `CONFLICT`, `INVALID`, or `SOURCE_UNAVAILABLE`. See [ADR-001](adr/adr-001-authoritative-booking.md). |
 | ProviderResult | Verified success, verified rejection, or no verified terminal result. |
 | DeliveryResult | Recipient acknowledgement or receipt, or failure to establish it. |
 | FulfilmentDecision | `PAID` when eligible, `REVIEW_REQUIRED` when ineligible after verified success. |
@@ -75,6 +75,6 @@ Identifier and DateTime are logical types. Protocol and error formats remain TBD
 
 ## Review notes
 
-Loyalty, tax/discount algorithms, and generic login operations remain deferred under D-13. See the [decision register](../requirements/open-questions.md) for remaining contract and policy choices.
+Loyalty, tax/discount algorithms, and generic login operations remain deferred under D-13. Refund execution is now represented as a design proposal; release scope, provider contracts and policy remain subject to synchronization with the requirements. Pending request expiry, permission assignment rules, refund retry limits and exact provider contracts are not finalized. See the [decision register](../requirements/open-questions.md) for remaining contract and policy choices.
 
 [Back to architecture and UML](README.md)
