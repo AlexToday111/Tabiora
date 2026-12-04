@@ -4,37 +4,19 @@ Recorded MoSCoW priorities apply to the requirements below.
 
 ## Must Have
 
-- **NFR-001** — A table reservation request shall be processed within the agreed maximum response time.
-
-- **NFR-002** — A waiter-call notification shall be delivered to restaurant staff within the agreed maximum time.
-
-- **NFR-003** — Booking and payment functionality shall be available 24/7 except during scheduled maintenance.
-
-- **NFR-004** — The system shall prevent double booking of the same table for overlapping time intervals.
-
-- **NFR-005** — Sensitive customer and payment-related information shall be transmitted using encrypted connections.
-
-- **NFR-006** — Restaurant management functionality shall require authenticated and authorized access.
-
-- **NFR-007** — Customer-facing functionality shall be usable on supported modern mobile devices.
-
-- **NFR-008** — Important booking, order and payment operations shall be logged.
+[NFR-001–008 · canonical definition, priority and acceptance](Requirements.md#must-have-1).
 
 ## Should Have
 
-- **NFR-009** — Restaurant search results should be returned within the agreed target response time.
-
-- **NFR-010** — Menu content should load within the agreed target response time under normal conditions.
-
-- **NFR-011** — The architecture should support adding new restaurants without redesigning the core system.
+[NFR-009–011 · canonical definition, priority and acceptance](Requirements.md#should-have-1).
 
 ## Could Have
 
-- **NFR-012** — Multimedia menu content could dynamically adapt its level of detail to the user's connection quality.
+[NFR-012 · canonical definition, priority and acceptance](Requirements.md#could-have-1).
 
 ## Won't Have
 
-No confirmed non-functional requirements are excluded from the current release.
+[No excluded NFR · canonical definition, priority and acceptance](Requirements.md#wont-have-1).
 
 ## Recorded targets and remaining parameters
 

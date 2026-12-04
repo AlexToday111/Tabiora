@@ -1,12 +1,15 @@
 # Tabiora Diagram Assets
 
-Each of the 18 maintained diagrams has an editable source and a matching PNG. Exports were compiled on 4 December 2026 in [the verified render run](https://github.com/AlexToday111/Tabiora/actions/runs/47355975205); their bytes match the reviewed archive. The source remains authoritative for future edits.
+The collection contains 21 editable source/PNG pairs. Figures 6.4 and 6.5 use compact booking and payment sequences; the full engineering sequences retain the remaining paths. Every checked-in PNG matches the reviewed artifact from [render run 47389595620](https://github.com/AlexToday111/Tabiora/actions/runs/47389595620) byte for byte.
 
 ## Files
 
 | View | Editable source | PNG |
 | --- | --- | --- |
 | Architecture map | [drawio](architecture-map/architecture-map.drawio) | [PNG](architecture-map/architecture-map.png) |
+| Pilot deployment | [puml](deployment/deployment.puml) | [PNG](deployment/deployment.png) |
+| Report booking sequence | [puml](booking-overview/booking-overview.puml) | [PNG](booking-overview/booking-overview.png) |
+| Report payment sequence | [puml](payment-overview/payment-overview.puml) | [PNG](payment-overview/payment-overview.png) |
 | Booking and reservation | [puml](booking-class-diagram/booking-class-diagram.puml) | [PNG](booking-class-diagram/booking-class-diagram.png) |
 | Table reservation sequence | [puml](booking-sequence/booking-sequence.puml) | [PNG](booking-sequence/booking-sequence.png) |
 | General domain classes | [puml](domain-class-diagram/domain-class-diagram.puml) | [PNG](domain-class-diagram/domain-class-diagram.png) |

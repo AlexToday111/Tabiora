@@ -1,0 +1,34 @@
+@startuml
+!pragma layout smetana
+top to bottom direction
+skinparam shadowing false
+skinparam dpi 120
+node "Customer and staff devices" as clients {
+  artifact "Web browser" as browser
+}
+node "Pilot environment · proposed" {
+  node "HTTPS reverse proxy" as proxy {
+    artifact "Customer App + Staff Interface assets" as web
+  }
+  node "Application runtime ×2" as app {
+    artifact "Spring Boot modular backend" as api
+    artifact "Outbox / reconciliation job*" as job
+  }
+  database "Private PostgreSQL\nLocal records, references and outbox" as db
+  storage "Separate encrypted backup storage" as backup
+}
+cloud "Restaurant systems" as pos
+cloud "Payment provider (R2)" as pay
+cloud "Staff notification endpoint (R2)" as notify
+browser --> proxy : HTTPS
+proxy --> app : application requests
+app --> db : transactions
+db --> backup : nightly backup + continuous WAL
+app --> pos : booking authority, POS handoff
+app --> pay : verify and reconcile
+app --> notify : dispatch / receipt
+legend bottom
+  * Logical job in the backend deployment. Worker placement is open.
+  Staging uses separate data and credentials. Production topology is proposed.
+endlegend
+@enduml

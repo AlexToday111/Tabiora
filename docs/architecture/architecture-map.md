@@ -37,4 +37,4 @@ Proposed PostgreSQL persistence stores Tabiora-owned records, pending requests, 
 | WaiterCall / StaffNotifier | Active visit verified with restaurant/table QR or manual fallback; notify manager first/retry manager, authorized staff handle. Endpoint receipt and acknowledgement separate. |
 | PostgreSQL / recovery task | Local records, source references, transactionally persisted outbox, retry/reconciliation claims across replicas. No raw cards or duplicated external truth. |
 
-All external interface requests validate restaurant context, use authenticated TLS and reuse stable references. Exact wire schemas and provider contracts remain unverified. [Original §6.7](https://docs.google.com/document/d/1uYLRcOJxa0YR9Lsh4C2f--5P2zQ14fUCAJ1MeqVXjpA/edit?tab=t.eubwrgqw41w2).
+All external interface requests validate restaurant context, use authenticated TLS and reuse stable references. Exact wire schemas and provider contracts remain unverified. [Original §6.7](https://docs.google.com/document/d/1uYLRcOJxa0YR9Lsh4C2f--5P2zQ14fUCAJ1MeqVXjpA/edit#heading=h.lrlflfdoufxi).

@@ -36,7 +36,7 @@ The product purpose is **not** to guarantee reduced waiting times or automatic o
 | --- | --- | --- |
 | Customer | Discover restaurants, view information/menu/floor plan, reserve a table, pre-order, prepay, call a waiter, pay the bill from a smartphone. | Customer operations scoped to the customer’s own visit in the prototype. |
 | Manager | Receive/handle service calls; view/manage bookings and orders; maintain non-POS content and issue eligible refunds when permitted. | One employee type, restaurant-scoped Permission set; identity/default grants remain open. |
-| Restaurant Owner / Operator | Operate a table-service restaurant as a separate business entity and integrate agreed restaurant-side systems. | Separate business entities (AC-004); chain-wide access and cross-country sharing unspecified; operational and accounting scope Open (D-02/Q-15a–c, Q-18). |
+| Restaurant Owner / Operator | Coordinate table-service operations and agreed integrations. | Each restaurant is a separate business entity (AC-004). Q-15a–c record booking, order and floor operations. Q-18 includes basic transaction records, refunds and downloadable reports; full accounting is deferred. Chain-wide access and partner contracts remain open. |
 | POS / Restaurant Automation Provider | Exchange booking, order, and table-availability information with Tabiora. | Integration contracts and recovery rules Open (D-02, D-05, D-06, D-10); no POS/vendor selected. |
 | Payment Provider | Process payments and return verifiable results/references. | Provider, protocol, settlement currency, retry/refund, and credential design Open (D-04/D-05). |
 
