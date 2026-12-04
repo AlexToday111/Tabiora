@@ -36,16 +36,16 @@ Recorded MoSCoW priorities apply to the requirements below.
 
 No confirmed non-functional requirements are excluded from the current release.
 
-## Undefined values
+## Recorded targets and remaining parameters
 
 | Requirement | Value to be agreed |
 | --- | --- |
-| NFR-001 | Maximum reservation response time: **TBD** |
-| NFR-002 | Maximum waiter-call delivery time: **TBD** |
-| NFR-009 | Target restaurant-search response time: **TBD** |
-| NFR-010 | Target menu-load response time and normal conditions: **TBD** |
+| NFR-001 | At most 5 seconds to result or explicit pending status under normal operating conditions (Q-39). |
+| NFR-002 | At most 3 seconds to responsible staff receipt under normal operating conditions (Q-42). |
+| NFR-009 | At most 5 seconds to displayed search results under normal network conditions (Q-40). |
+| NFR-010 | At most 3 seconds to usable essential menu content under normal network conditions (Q-41). |
 
-Supported modern mobile devices (NFR-007), scheduled maintenance arrangements (NFR-003), and any numerical availability target remain unspecified (**TBD**). See the [open questions](open-questions.md).
+NFR-003: At least 99.5% monthly availability excluding announced planned maintenance (Q-43); 24/7 otherwise. Prefer maintenance 02:00–05:00 local time, at least 48 hours' advance notice to restaurants; minimize weekends, holidays and peak periods (Q-44). NFR-007: Android and iOS, modern mobile browsers; latest two major versions of Chrome, Safari, Firefox and Edge (Q-45a/b). Exact device versions and environment TBD. See the [open questions](open-questions.md).
 
 ## Verification conditions
 
@@ -53,18 +53,18 @@ Planned verification. Open parameters require agreement before acceptance.
 
 | ID | Measurement or verification method | Open parameters |
 | --- | --- | --- |
-| NFR-001 | Measure from receipt of a valid reservation request at the Tabiora boundary to the definitive success/conflict/error response. Report each outcome separately, including authoritative integration time. | Maximum time, percentile, workload, dataset, network profile, and treatment of invalid requests: TBD |
-| NFR-002 | Correlate call creation with receipt at the agreed staff endpoint. Record dispatch time, endpoint receipt, and human acknowledgement separately; include routing/retry time in end-to-end delivery measurements. | Delivery endpoint, maximum time, recipient policy, and offline behavior: TBD |
-| NFR-003 | Define monitored booking/payment probes and report successful service time over the agreed observation window, separately identifying scheduled maintenance and external outages. Never equate an unknown payment with success. | Numerical availability target, maintenance notice/windows, probe cadence, and provider-outage treatment: TBD |
+| NFR-001 | Measure valid request at Tabiora boundary through customer-visible result/pending; report final confirmation latency separately. | Percentile, normal workload/network, pending-resolution deadline TBD. |
+| NFR-002 | Measure call creation to manager endpoint receipt; distinguish dispatch, receipt and human acknowledgement; measure retries separately. | Endpoint, percentile, normal conditions, offline/retry policy TBD. |
+| NFR-003 | Report successful service time over monthly window excluding announced maintenance; record unexpected/provider outages. UNKNOWN is not success. | Probe cadence, provider-outage attribution, maximum maintenance allowance TBD. |
 | NFR-004 | Submit simultaneous overlapping requests for one table; assert at most one CONFIRMED reservation. Repeat through every channel using the same authoritative booking source. Test rescheduling against existing bookings and verify no partial mutation on failure under P-BOOK. | Adjacent-interval/buffer policy and load profile: TBD; cross-channel guarantee depends on D-02 |
 | NFR-005 | Inspect customer, staff, provider, and restaurant data paths for encrypted transport; reject insecure access carrying sensitive data. Verify logs do not expose card details or credentials in the proposed design. | Protocol configuration, certificate lifecycle, sensitive-field inventory, and security review criteria: TBD |
-| NFR-006 | Exercise unauthenticated, unauthorized, and cross-restaurant requests against every management operation; deny access without changing data. Test approved roles once assigned. | Identity/session mechanism, role matrix approval, audit policy: TBD |
+| NFR-006 | Exercise unauthenticated, unauthorized, and cross-restaurant requests against every management operation; deny access without changing data. Test assigned Permission sets; deny individual booking records to anonymous users, allow public availability without authentication and deny cross-restaurant access. | Identity/session mechanism, default Permission grants, audit policy: TBD |
 | NFR-007 | Test core discovery, booking, checkout, call, and bill-payment tasks on the agreed mobile browser/device matrix, including readable failure messages. | Devices, browsers, viewport/connectivity profiles, usability/accessibility criteria: TBD |
-| NFR-008 | Follow one correlation reference through booking, pre-order, payment results, and delivery failure. Confirm important transitions are attributable and duplicates can be investigated without recording secrets. | Required event fields, retention, authorized readers, and tamper protection: TBD |
-| NFR-009 | Measure search request receipt to returned results/empty result/error; report outcome distributions and external lookup time. | Target, percentile, filter mix, dataset, traffic/concurrency, and network profile: TBD |
-| NFR-010 | Measure menu request receipt to usable menu content; report initial content and multimedia completion separately. | Target, percentile, menu/media sizes, definition of normal conditions, and network profile: TBD |
+| NFR-008 | Follow one correlation reference through booking, pre-order, payment results, refund transitions, permission-protected actions, and delivery failure. Confirm important transitions are attributable and duplicates can be investigated without recording secrets. | Required event fields, retention, authorized readers, and tamper protection: TBD |
+| NFR-009 | Measure customer search initiation to displayed results/empty/error; record boundary latency and external lookups separately. | Percentile, normal network, dataset, filter mix and workload TBD. |
+| NFR-010 | Measure customer menu request to usable names, descriptions, prices and allergens; media may load afterward. | Percentile, normal network, menu/media sizes and workload TBD. |
 | NFR-011 | Walk through onboarding a second restaurant with distinct staff/menu/table data, including an attempted cross-restaurant operation. Identify configuration changes and core-code changes needed. | Supported onboarding/integration variation and acceptance boundary: TBD |
-| NFR-012 | Throttle a test connection, verify chosen media detail and fallback, and compare it to FR-016 behavior. | Adaptation thresholds and performance/quality criteria: TBD; priority overlap D-12 remains open |
+| NFR-012 | Throttle a test connection, verify chosen media detail and fallback, and compare it to FR-016 behavior. | Q-46 defines text fallback and optional progressive media; thresholds/performance criteria TBD; priorities retained |
 
 ## Proposed reliability checks
 
@@ -76,11 +76,11 @@ These failure-injection checks cover P-BOOK, P-PAY, P-CALL, and P-INTEGRATION.
 - Inject staff endpoint failure: retain the waiter call with DELIVERY_FAILED; a customer-facing acceptance message must not claim a waiter has received it.
 - Verify retry/reconciliation operations are bounded by a policy once one is agreed; timeout, retry, retention, and recovery-time values remain TBD.
 
-Record environment, dataset, workload, concurrency, network, observation window, failures, and design revision. Use results to characterize behavior until D-08 defines acceptance targets.
+Record environment, dataset, workload, concurrency, network, observation window, failures, and design revision. Use results to characterize behavior against recorded targets once D-08 defines measurement conditions.
 
 ## Availability: operating hours versus measured service
 
-NFR-003 defines a 24/7 operating window with scheduled maintenance. Report calendar availability and, separately, availability excluding approved maintenance. Record the denominator, exclusions, probe interval, and partial or provider outages. Unexpected outages remain failures. A valid booking conflict counts as a correct response. An unreachable authority is a service failure, and payment `UNKNOWN` remains a pending financial outcome. Numerical targets and maintenance allowances remain open.
+NFR-003 defines a 24/7 operating window with scheduled maintenance. Report calendar availability and, separately, availability excluding approved maintenance. Record the denominator, exclusions, probe interval, and partial or provider outages. Unexpected outages remain failures. A valid booking conflict counts as a correct response. An unreachable authority is a service failure, and payment `UNKNOWN` remains a pending financial outcome. Q-43 sets 99.5% monthly availability excluding announced planned maintenance; Q-44 defines preferred window and notice. Maximum maintenance allowance and measurement details remain open.
 
 ## Mobile compatibility criteria
 
@@ -90,7 +90,7 @@ Agree the device, OS, browser, viewport, accessibility, and network matrix under
 
 | Attribute | Tabiora-specific meaning | Verification evidence |
 | --- | --- | --- |
-| Performance | Response and notification times at the boundaries defined above, under an explicit workload | Outcome-aware latency distributions; thresholds and percentile remain TBD |
+| Performance | Response and notification times at the boundaries defined above, under an explicit workload | Outcome-aware latency distributions; recorded 5s/3s targets; percentile and normal test conditions TBD |
 | Reliability | No conflicting confirmed booking, truthful payment outcomes, recoverable handoff, and bounded abandoned checkout lifecycle | Concurrency, timeout, late-result, cancellation-race, and failure-injection scenarios under P-BOOK/P-PAY |
 | Security | Authorized restaurant-scoped operations and sensitive data protected in transit | Role-set and cross-restaurant denial tests; encrypted-path checks |
 | Observability | Trace a reservation, order, attempt, call, and restaurant handoff through relevant state changes | NFR-008 correlation records, failed-delivery/UNKNOWN/REVIEW_REQUIRED visibility; retention/alert thresholds TBD |
@@ -99,8 +99,8 @@ Agree the device, OS, browser, viewport, accessibility, and network matrix under
 
 ## Illustrative workload and lifecycle tests
 
-Use [P-SCALE](../overview.md#target-businesses-and-planning-scale) for synthetic accounts and tables, concurrent sessions, daily mix, and one-minute bursts. Record traffic distribution and test same-table contention independently. Search, menu, call, and payment rates and acceptance thresholds remain open in D-08.
+Use [P-SCALE](../overview.md#target-businesses-and-planning-scale) for synthetic accounts and tables, concurrent sessions, daily mix, and one-minute bursts. Record traffic distribution and test same-table contention independently. Search, menu, call and payment request rates and exact test conditions remain open in D-08; recorded latency and availability targets apply.
 
 Additionally test: cancel before any payment attempt; leave a draft until its finite proposed expiry; close the app after initiation; expire/cancel the visit before a late verified success; and recover unfinished effects without rebooking or duplicate fulfilment. An expired/cancelled order receiving payment success must enter REVIEW_REQUIRED rather than disappearing or being fulfilled automatically.
 
-A role test must distinguish WAITER-only, MANAGER-only, both roles in one restaurant, and a different role set in another restaurant. No role assignment crosses restaurant boundaries.
+A role test must distinguish WAITER-only, MANAGER-only, both roles in one restaurant, and a different role set in another restaurant. No role or Permission assignment crosses restaurant boundaries. Also test a manager with/without each sensitive permission, duplicate/unknown refunds against refundable balance, and concurrent manual approvals against the same authoritative table.
