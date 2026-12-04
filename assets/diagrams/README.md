@@ -34,6 +34,8 @@ Standalone editable views from Lab 8.
 
 ## Rendering
 
+The read-only `Render UML diagrams` GitHub Actions workflow pins PlantUML and draw.io versions, verifies downloaded hashes, validates draw.io cell references, compiles PlantUML and exports PNGs into a `tabiora-uml-png` artifact. It does not modify or push files. Download and visually inspect the artifact, then replace the matching PNGs under `assets/diagrams/` in a reviewed commit. A successful export is not proof of correct diagram semantics.
+
 - **draw.io.** Open the source and export PNG at 300% with a white background and a small border. Fit the export to the diagram content.
 - **PlantUML.** Use PlantUML 1.2025.2. It saves the PNG next to the specified source. Use-case and class sources use built-in Smetana or ELK layouts.
 

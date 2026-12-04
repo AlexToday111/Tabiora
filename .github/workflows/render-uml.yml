@@ -1,0 +1,89 @@
+name: Render UML diagrams
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - docs/final-uml-audit
+    paths:
+      - 'assets/diagrams/**'
+      - '.github/workflows/render-uml.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned renderers
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/plantuml/plantuml/releases/download/v1.2025.4/plantuml-1.2025.4.jar -o "$RUNNER_TEMP/plantuml.jar"
+          echo "26518e14a3a04100cd76c0d96cab2d1171f36152215edd9790a28d20268200c1  $RUNNER_TEMP/plantuml.jar" | sha256sum -c -
+          curl -fsSL --retry 3 https://github.com/jgraph/drawio-desktop/releases/download/v31.4.4/drawio-amd64-31.4.4.deb -o "$RUNNER_TEMP/drawio.deb"
+          echo "60bfcfba8a98f6efab049b22097a50833e57fcf4f80d2a1a784a9f1d8d551714  $RUNNER_TEMP/drawio.deb" | sha256sum -c -
+          sudo apt-get update
+          sudo apt-get install -y graphviz xvfb xauth "$RUNNER_TEMP/drawio.deb"
+          java -jar "$RUNNER_TEMP/plantuml.jar" -version
+      - name: Validate draw.io cell references
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          for p in sorted(Path('assets/diagrams').rglob('*.drawio')):
+              root = ET.parse(p).getroot()
+              for graph in root.iter('mxGraphModel'):
+                  cells = list(graph.iter('mxCell'))
+                  ids = [c.attrib['id'] for c in cells if 'id' in c.attrib]
+                  assert len(ids) == len(set(ids)), f'{p}: duplicate cell IDs'
+                  for c in cells:
+                      for key in ('parent', 'source', 'target'):
+                          if key in c.attrib:
+                              assert c.attrib[key] in ids, f'{p}: dangling {key} {c.attrib[key]}'
+              assert any(root.iter('mxGraphModel')), f'{p}: graph not found'
+              print(f'{p}: XML and references OK')
+          PY
+      - name: Compile and export all diagrams
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/rendered"
+          while IFS= read -r -d '' source; do
+            target="$out/${source%.*}.png"
+            mkdir -p "$(dirname "$target")"
+            case "$source" in
+              *.puml)
+                java -jar "$RUNNER_TEMP/plantuml.jar" -charset UTF-8 -checkonly "$source"
+                java -jar "$RUNNER_TEMP/plantuml.jar" -charset UTF-8 -failfast2 -tpng -o "$(dirname "$target")" "$source"
+                ;;
+              *.drawio)
+                xvfb-run -a drawio --no-sandbox --export --format png --scale 3 --border 10 --output "$target" "$source"
+                ;;
+            esac
+            test -s "$target"
+            echo "Exported $source -> $target"
+          done < <(find assets/diagrams -type f \( -name '*.puml' -o -name '*.drawio' \) -print0 | sort -z)
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          sources = [p for p in Path('assets/diagrams').rglob('*') if p.suffix in {'.puml', '.drawio'}]
+          for p in sources:
+              q = Path('rendered') / p.with_suffix('.png')
+              with q.open('rb') as f:
+                  header = f.read(24)
+              assert header[:8] == b'\x89PNG\r\n\x1a\n', f'{q}: invalid PNG'
+              w,h = struct.unpack('>II',header[16:24])
+              assert w > 0 and h > 0, f'{q}: invalid size'
+              print(f'{q}: {w}x{h}')
+          print(f'{len(sources)} valid PNG headers')
+          PY
+      - name: Upload PNGs for visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: tabiora-uml-png
+          path: rendered/
+          if-no-files-found: error
+          retention-days: 7
