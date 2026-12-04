@@ -12,15 +12,15 @@ actor Customer
 participant "CallService" as Calls
 participant "StaffNotifier" as Notifier
 participant "Staff Endpoint" as Endpoint
-actor Waiter
-Customer -> Calls : createCall(customerId, tableId)
+actor Manager
+Customer -> Calls : createCall(customerId, tableId, visitEvidence)
 ||20||
-alt Invalid or unauthorized visit context
+alt Invalid QR/manual verification or no active visit
  Calls --> Customer : request rejected; no call created
 else Valid context
  note over Calls : WaiterCall = CREATED.
  Calls -> Calls : routeCall(callId)
- Calls -> Notifier : notifyStaff(callId, restaurantId)
+ Calls -> Notifier : notifyStaff(callId, restaurantId, permittedManagers)
  Notifier -> Endpoint : deliverNotification(callId)
  ||20||
  alt Staff endpoint receives notification
@@ -35,9 +35,9 @@ else Valid context
   note over Calls : WaiterCall = DELIVERY_FAILED
   Calls --> Customer : call recorded; staff delivery failed
   ||20||
-  opt Re-route when allowed by agreed policy (TBD)
+  opt Retry notification to permitted manager (Q-35)
    Calls -> Calls : routeCall(callId)
-   Calls -> Notifier : notifyStaff(callId, restaurantId)
+   Calls -> Notifier : notifyStaff(callId, restaurantId, permittedManagers)
    Notifier -> Endpoint : deliverNotification(callId)
    alt Endpoint receives re-routed call
     Endpoint --> Notifier : endpoint receipt
@@ -51,18 +51,24 @@ else Valid context
   end
  end
  ||20||
- opt Staff received the call and is authorized
-  Waiter -> Calls : acknowledge(callId, staffId)
+ opt No human acknowledgement by retry threshold
+  Calls -> Notifier : notifyStaff(callId, restaurantId, permittedManagers)
+  Notifier -> Endpoint : repeat notification with same callId
+  Calls --> Customer : request still pending
+ end
+ opt Manager received call and has HANDLE_WAITER_CALL in restaurant
+  Manager -> Calls : acknowledge(callId, managerId)
   ||18||
   alt Call available for acknowledgement
    note over Calls : WaiterCall = ACKNOWLEDGED.
-   Calls --> Waiter : acknowledgement recorded
-   Waiter -> Calls : resolve(callId, staffId)
+   Calls --> Manager : acknowledgement recorded
+   Calls --> Customer : call accepted
+   Manager -> Calls : resolve(callId, managerId)
    note over Calls : WaiterCall = RESOLVED
-   Calls --> Waiter : resolution recorded
-  else Already handled or role/context not permitted
+   Calls --> Manager : resolution recorded
+  else Already handled or permission/context not permitted
    ||18||
-   Calls --> Waiter : reject state change; show current status
+   Calls --> Manager : reject state change; show current status
   end
  end
 end

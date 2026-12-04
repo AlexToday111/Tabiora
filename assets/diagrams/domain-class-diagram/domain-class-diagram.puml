@@ -21,7 +21,7 @@ class RestaurantTable
 class MenuItem
 class Reservation
 class ReservationChangeRequest
-class RestaurantStaff
+class Manager
 class User
 class Permission <<enumeration>>
 class PreOrder
@@ -34,9 +34,9 @@ class PreferenceProfile
 class Recommendation
 Restaurant "1" -- "1..*" RestaurantTable
 User <|-- Customer
-User "1" -- "0..*" RestaurantStaff
-Restaurant "1" -- "0..*" RestaurantStaff
-RestaurantStaff ..> Permission : assigned set
+User "1" -- "0..*" Manager
+Restaurant "1" -- "0..*" Manager : restaurant membership
+Manager ..> Permission : assigned set
 Customer "1" -- "0..*" Reservation
 RestaurantTable "1" -- "0..*" Reservation
 Reservation "1" -- "0..*" ReservationChangeRequest
@@ -47,6 +47,7 @@ PreOrder "1" -- "0..*" Payment
 Payment "1" -- "0..*" Refund
 Customer -- WaiterCall
 RestaurantTable -- WaiterCall
+Manager "0..1" -- "0..*" WaiterCall : permitted handler
 Customer -- ActivityLog
 Customer -- PreferenceProfile
 PreferenceProfile "1" -- "0..*" Recommendation

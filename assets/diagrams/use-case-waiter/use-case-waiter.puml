@@ -1,6 +1,6 @@
 @startuml
 !pragma layout elk
-title Tabiora - Waiter Use Cases
+title Tabiora - Manager - Service Call Use Cases
 skinparam shadowing false
 skinparam defaultFontName SansSerif
 skinparam defaultFontSize 16
@@ -13,8 +13,8 @@ skinparam usecaseBorderColor #222222
 skinparam ArrowColor #222222
 
 left to right direction
-actor Waiter
-rectangle "Tabiora - Waiter" {
+actor Manager
+rectangle "Tabiora - Manager Service Calls" {
  usecase "Receive waiter-call notification" as Receive
  usecase "Acknowledge a call" as Ack
  usecase "Resolve a call" as Resolve
@@ -24,8 +24,13 @@ Receive -[hidden]down-> Ack
 Ack -[hidden]down-> Resolve
 Resolve -[hidden]down-> Orders
 
-Receive -- Waiter
-Ack -- Waiter
-Resolve -- Waiter
-Orders -- Waiter
+Receive -- Manager
+Ack -- Manager
+Resolve -- Manager
+Orders -- Manager
+note right of Manager
+  Same Manager actor as the management view.
+  RECEIVE_WAITER_CALL / HANDLE_WAITER_CALL
+  and VIEW_PREORDERS govern access.
+end note
 @enduml
