@@ -1,0 +1,27 @@
+@startuml
+hide footbox
+skinparam shadowing false
+skinparam defaultFontSize 17
+skinparam sequenceMessageAlign center
+actor Customer
+participant BookingService as Booking
+participant BookingAuthority as Authority
+participant POSIntegration as POS
+Customer -> Booking : Request table and interval
+opt Manual confirmation
+ Booking --> Customer : Pending Manager approval
+ note over Booking : Check Manager grant before commit.\nA rejected request stops here.
+end
+Booking -> Authority : createIfAvailable(requestId)
+alt Confirmed by authority
+ Authority --> Booking : Confirmation reference
+ Booking -> POS : Queue confirmed visit, reference + version
+ Booking --> Customer : Confirmed; delivery tracked separately
+else Conflicting or invalid request
+ Authority --> Booking : CONFLICT or INVALID
+ Booking --> Customer : Choose another interval or correct input
+else Lost reply
+ Booking -> Authority : Look up original requestId
+ Booking --> Customer : Pending until outcome is known
+end
+@enduml

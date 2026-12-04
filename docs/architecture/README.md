@@ -16,7 +16,7 @@ Start with the [Architecture Baseline v1.1](architecture-baseline.md) and [Archi
 
 ## Diagram index
 
-All 18 maintained diagrams have an editable source and a compiled PNG export. The source guide records the rendering workflow.
+The [diagram catalogue](../../assets/diagrams/README.md) includes the four architectural views, full engineering sequences and compact report figures. Each entry has an editable source and PNG.
 
 | View | Current diagram | Main traceability |
 | --- | --- | --- |

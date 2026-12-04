@@ -1,0 +1,25 @@
+@startuml
+hide footbox
+skinparam shadowing false
+skinparam defaultFontSize 17
+skinparam sequenceMessageAlign center
+actor Customer
+participant PaymentService as Payment
+participant "Payment provider" as Provider
+participant OrderService as Order
+Customer -> Payment : Request prepayment
+Payment -> Payment : Check order, quote and prior attempts
+Payment -> Provider : Initiate eligible attempt with stable reference
+alt Timeout or missing evidence
+ Payment --> Customer : UNKNOWN; no new charge
+ Payment -> Provider : Reconcile the same attempt
+end
+Provider --> Payment : Verifiable result
+alt Verified success
+ Payment -> Payment : Record success once
+ Payment -> Order : Check fulfilment eligibility
+ note over Payment,Order : Eligible order can proceed to handoff.\nLate or ineligible success goes to refund or review.
+else Verified rejection
+ Payment --> Customer : Failed; order remains unpaid
+end
+@enduml

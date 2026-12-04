@@ -1,5 +1,7 @@
 # FR / NFR / AC Prioritised Register
 
+This catalogue defines requirement IDs, product priorities and acceptance. The [release and verification crosswalk](requirement-traceability.md) identifies R1, R2, unallocated enhancements and exclusions. See the [elicitation register](Requirements%20Elicitation.md) for verbatim business answers.
+
 Status legend:
 
 - **Agreed baseline** — requirement and observable acceptance check exist; no blocking open decision for the baseline behaviour.
