@@ -1,6 +1,6 @@
 @startuml
 !pragma layout elk
-title Tabiora - Staff Memberships and Responsibilities
+title Tabiora - Manager Memberships and Permissions
 skinparam shadowing false
 skinparam linetype ortho
 skinparam defaultFontName SansSerif
@@ -17,14 +17,9 @@ class User {
  name: String
 }
 class Customer
-class RestaurantStaff {
- staffId: Identifier
- roles: Set<StaffRole>
+class Manager {
+ managerId: Identifier
  permissions: Set<Permission>
-}
-enum StaffRole <<enumeration>> #FFF0D2 {
- WAITER
- MANAGER
 }
 enum Permission <<enumeration>> #FFF0D2 {
  VIEW_RESERVATIONS
@@ -55,37 +50,37 @@ enum WaiterCallStatus <<enumeration>> #FFF0D2 {
  DELIVERY_FAILED
 }
 class CallService <<application service>> #E1F2E7 {
- +createCall(customerId, tableId)
+ +createCall(customerId, tableId, visitEvidence)
  +routeCall(callId)
- +acknowledge(callId, staffId)
- +resolve(callId, staffId)
+ +acknowledge(callId, managerId)
+ +resolve(callId, managerId)
 }
 interface StaffNotifier <<interface>> #EFE8FA {
- +notifyStaff(callId, restaurantId): DeliveryResult
+ +notifyStaff(callId, restaurantId, recipients): DeliveryResult
 }
 class StaffOperationsService <<application service>> #E1F2E7 {
- +viewReservations(staffId, restaurantId)
- +viewPreOrders(staffId, restaurantId)
- +manageReservation(staffId, reservationId, action)
- +managePreOrder(staffId, orderId, action)
- +requestAvailabilityChange(staffId, tableId, interval)
- +requestMenuChange(staffId, itemId, change)
+ +viewReservations(managerId, restaurantId)
+ +viewPreOrders(managerId, restaurantId)
+ +manageReservation(managerId, reservationId, action)
+ +managePreOrder(managerId, orderId, action)
+ +requestAvailabilityChange(managerId, tableId, interval)
+ +requestMenuChange(managerId, itemId, change)
 }
 User <|-- Customer
-User "1" -- "0..*" RestaurantStaff : restaurant memberships
-Restaurant "1" -- "0..*" RestaurantStaff : authorizes
-RestaurantStaff ..> StaffRole : assigned role set
-RestaurantStaff ..> Permission : assigned permission set
+User "1" -- "0..*" Manager : restaurant memberships
+Restaurant "1" -- "0..*" Manager : authorizes
+Manager ..> Permission : assigned permission set
 Customer "1" -- "0..*" WaiterCall : creates
 Restaurant "1" -- "0..*" WaiterCall : context
-RestaurantStaff "0..1" -- "0..*" WaiterCall : authorized handler
-CallService ..> RestaurantStaff : checks permission + restaurant
+Manager "0..1" -- "0..*" WaiterCall : authorized handler
+CallService ..> Manager : checks permission + restaurant
 CallService ..> WaiterCall
 CallService ..> StaffNotifier
 note right of CallService
-  Notify manager first; retry manager if unanswered.
+  Notify manager with RECEIVE_WAITER_CALL;
+  repeat if unanswered.
   Acknowledge and resolve only with permission.
 end note
-StaffOperationsService ..> RestaurantStaff : checks permission + restaurant
+StaffOperationsService ..> Manager : checks permission + restaurant
 WaiterCall ..> WaiterCallStatus
 @enduml

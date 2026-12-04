@@ -12,7 +12,6 @@ skinparam ArrowColor #222222
 left to right direction
 
 actor Customer
-actor Waiter
 actor Manager
 actor "Payment Provider" as Provider
 actor "Restaurant/POS" as POS
@@ -33,6 +32,7 @@ rectangle "Tabiora" {
   usecase "Receive waiter-call\nnotification\nFR-014" as Notify
   usecase "Manage reservations\nFR-012" as ManageBookings
   usecase "Manage pre-orders\nFR-013" as ManageOrders
+  usecase "Handle service request\nFR-010, FR-014" as HandleCall
  }
  package "Restaurant Integration" {
   usecase "Deliver confirmed\nreservation / pre-order\nFR-009" as Handoff
@@ -59,9 +59,13 @@ Prepay --|> PhonePayment
 Bill --|> PhonePayment
 Prepay -- Provider
 Bill -- Provider
-Notify -- Waiter
+Notify -- Manager
 ManageBookings -- Manager
 ManageOrders -- Manager
+HandleCall -- Manager
+note right of Manager
+  Actions require restaurant-scoped Permission.
+end note
 Handoff -- POS
 
 @enduml

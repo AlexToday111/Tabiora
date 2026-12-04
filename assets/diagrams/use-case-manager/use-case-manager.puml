@@ -19,6 +19,10 @@ rectangle "Tabiora - Manager" {
  usecase "View / manage incoming pre-orders" as Orders
  usecase "Request table-availability change" as Availability
  usecase "Request menu-information change" as Menu
+ usecase "Receive waiter-call notification" as Receive
+ usecase "Acknowledge / resolve service call" as Handle
+ usecase "Initiate eligible refund" as Refund
+ usecase "Manage employee permissions" as Grants
 }
 Reservations -[hidden]down-> Orders
 Orders -[hidden]down-> Availability
@@ -28,4 +32,12 @@ Reservations -- Manager
 Orders -- Manager
 Availability -- Manager
 Menu -- Manager
+Receive -- Manager
+Handle -- Manager
+Refund -- Manager
+Grants -- Manager
+note right of Manager
+  All actions require the corresponding
+  restaurant-scoped Permission.
+end note
 @enduml

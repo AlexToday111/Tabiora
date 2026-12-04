@@ -37,10 +37,10 @@
         <mxCell id="customerui" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="Customer App" vertex="1">
           <mxGeometry height="42" width="144" x="48" y="168" as="geometry" />
         </mxCell>
-        <mxCell id="staffui" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="Staff Interface" vertex="1">
+        <mxCell id="staffui" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="Manager Interface" vertex="1">
           <mxGeometry height="42" width="144" x="48" y="287" as="geometry" />
         </mxCell>
-        <mxCell id="api" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="Application API" vertex="1">
+        <mxCell id="api" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="API / Permissions" vertex="1">
           <mxGeometry height="50" width="145" x="224" y="221" as="geometry" />
         </mxCell>
         <mxCell id="booking_service" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="BookingService" vertex="1">
@@ -49,7 +49,7 @@
         <mxCell id="preorder" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="OrderService" vertex="1">
           <mxGeometry height="36" width="168" x="420" y="198" as="geometry" />
         </mxCell>
-        <mxCell id="payment" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="PaymentService" vertex="1">
+        <mxCell id="payment" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="Payment / Refund" vertex="1">
           <mxGeometry height="36" width="168" x="420" y="252" as="geometry" />
         </mxCell>
         <mxCell id="handoff" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="Restaurant handoff" vertex="1">
@@ -58,13 +58,13 @@
         <mxCell id="calls" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="CallService" vertex="1">
           <mxGeometry height="36" width="168" x="420" y="360" as="geometry" />
         </mxCell>
-        <mxCell id="staffops" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="StaffOperationsService" vertex="1">
+        <mxCell id="staffops" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="Manager Operations" vertex="1">
           <mxGeometry height="36" width="168" x="420" y="414" as="geometry" />
         </mxCell>
         <mxCell id="discovery" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="Discovery &amp; Menu" vertex="1">
           <mxGeometry height="36" width="168" x="420" y="468" as="geometry" />
         </mxCell>
-        <mxCell id="booking" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="BookingAuthority&#xa;Owner open (D-02)" vertex="1">
+        <mxCell id="booking" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="BookingAuthority&#xa;POS / designated source" vertex="1">
           <mxGeometry height="50" width="191" x="657" y="137" as="geometry" />
         </mxCell>
         <mxCell id="provider_port" parent="1" style="rounded=0;html=0;strokeColor=#42484D;fillColor=#FFFFFF;fontColor=#272C30;fontFamily=Arial;fontSize=15;" value="PaymentProviderPort&#xa;Verify / query" vertex="1">
