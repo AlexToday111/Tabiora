@@ -27,6 +27,7 @@ class Permission <<enumeration>>
 class PreOrder
 class OrderItem
 class Payment
+class RestaurantBill
 class Refund
 class WaiterCall
 class ActivityLog
@@ -41,12 +42,18 @@ Customer "1" -- "0..*" Reservation
 RestaurantTable "1" -- "0..*" Reservation
 Reservation "1" -- "0..*" ReservationChangeRequest
 Reservation "1" -- "0..1" PreOrder
-PreOrder *-- "0..*" OrderItem
+PreOrder "1" *-- "0..*" OrderItem
 OrderItem "0..*" -- "1" MenuItem
-PreOrder "1" -- "0..*" Payment
+PreOrder "0..1" -- "0..*" Payment : attempts
+RestaurantBill "0..1" -- "0..*" Payment : attempts
+Reservation "0..1" -- "0..1" RestaurantBill : optional booking link
+note right of Payment
+  Exactly one payment target:
+  PreOrder or RestaurantBill (XOR).
+end note
 Payment "1" -- "0..*" Refund
-Customer -- WaiterCall
-RestaurantTable -- WaiterCall
+Customer "1" -- "0..*" WaiterCall
+RestaurantTable "1" -- "0..*" WaiterCall
 Manager "0..1" -- "0..*" WaiterCall : permitted handler
 Customer -- ActivityLog
 Customer -- PreferenceProfile

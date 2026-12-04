@@ -1,0 +1,30 @@
+@startuml
+title Tabiora - Refund State Machine (proposed)
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+hide empty description
+state REQUESTED
+state PROCESSING
+state UNKNOWN
+state SUCCEEDED
+state FAILED
+[*] --> REQUESTED : request [verified Payment.SUCCEEDED\nand eligible policy and authorized context]\n/ atomically reserve refundable balance
+REQUESTED --> PROCESSING : send provider request\n/ same refundId
+PROCESSING --> SUCCEEDED : verified success\n/ record once
+PROCESSING --> FAILED : verified rejection\n/ release reserved balance
+PROCESSING --> UNKNOWN : timeout or untrusted result\n/ keep reserved balance
+UNKNOWN --> UNKNOWN : outcome still unresolved\n/ query same refundId
+UNKNOWN --> SUCCEEDED : verified success\n/ record once
+UNKNOWN --> FAILED : verified rejection\n/ release reserved balance
+SUCCEEDED --> [*]
+FAILED --> [*]
+note right of UNKNOWN
+  No fresh refund for an unresolved request.
+  Successful plus unresolved refunds must
+  not exceed the verified paid amount.
+end note
+note bottom of SUCCEEDED
+  Payment.SUCCEEDED is never overwritten.
+end note
+@enduml

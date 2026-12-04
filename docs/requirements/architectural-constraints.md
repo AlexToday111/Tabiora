@@ -21,10 +21,10 @@ Technology and partner choices remain open in the [decision register](open-quest
 | Party | Responsibility in the proposed model | Boundary |
 | --- | --- | --- |
 | Tabiora | Customer/staff interactions, authorization, coordinating booking and ordering, reflecting verified payment state, and tracking restaurant handoff | Does not infer availability, payment success, or delivery success from a sent request alone |
-| Authoritative booking source | Decide whether one table/interval can be reserved and atomically create a booking | Tabiora or a restaurant/POS source: D-02 is open; there must be one coordinated authority for all booking channels |
-| Restaurant/POS | Supply agreed restaurant-side information and receive confirmed reservations/pre-orders | Data ownership, bill source, acknowledgement, and local staff workflow remain D-02, D-05, D-06, D-10 |
+| Authoritative booking source | Decide whether one table/interval can be reserved and atomically create a booking | Q-20: restaurant POS or designated central reservation system; both automatic and approved manual requests use the same atomic authority. A local simulator is not partner evidence. |
+| Restaurant/POS | Supply agreed restaurant-side information and receive confirmed reservations/pre-orders | POS owns the final bill and synchronized menu prices (Q-21/Q-22); the acknowledgement and synchronization contracts remain open |
 | External payment provider | Process payment and provide a verifiable result/reference | Recommended by AC-002 and adopted as proposal P-PAY; no vendor, processing protocol, or credential design is selected |
-| Staff notification endpoint | Receive a call notification for the relevant restaurant staff | Delivery evidence and offline/escalation policy remain D-07–D-08 |
+| Staff notification endpoint | Receive a call notification for the relevant restaurant staff | Manager-first and repeat notification are recorded; endpoint receipt contract and retry interval remain open (D-07/D-08) |
 
 AC-004 requires separate restaurant business entities. P-STAFF proposes restaurant-scoped access. Data isolation and any multi-country rollout remain design choices.
 
@@ -32,10 +32,10 @@ AC-004 requires separate restaurant business entities. P-STAFF proposes restaura
 
 | Logical port | Contract |
 | --- | --- |
-| BookingAuthority | Advisory preview and atomic create-if-available. [Outcomes and ownership](../architecture/adr/adr-001-authoritative-booking.md#decision) |
-| POSIntegration | Handoff of confirmed reservations or eligible paid pre-orders, with acknowledgement or failure. Wider data synchronization remains open. |
-| PaymentProviderPort | Initiate an attempt, verify results, and query an unresolved attempt. [Verification and handoff](../architecture/adr/adr-002-verified-payment-and-restaurant-handoff.md#decision) |
-| StaffNotifier | Notify the relevant restaurant staff and report endpoint receipt or failure. [Waiter-call sequence](../architecture/sequence-diagram.md#waiter-call) |
+| BookingAuthority | Advisory preview, atomic creation/change, authorized cancellation and same-request reconciliation. [Outcomes and ownership](../architecture/adr/adr-001-authoritative-booking.md#decision) |
+| POSIntegration | Handoff of confirmed reservations and eligible accepted unpaid or paid pre-orders; pending acknowledgement, confirmed receipt and failure are distinct. POS bill reads and settlement acknowledgements use stable references. Exact contracts remain open. |
+| PaymentProviderPort | Initiate an attempt, verify results, query an unresolved attempt, and initiate/query eligible refunds. [Verification and handoff](../architecture/adr/adr-002-verified-payment-and-restaurant-handoff.md#decision) |
+| StaffNotifier | Notify a permitted Manager in the relevant restaurant and report endpoint receipt or failure. [Waiter-call sequence](../architecture/sequence-diagram.md#waiter-call) |
 
 An internal component or partner adapter can fulfil a port. See the [proposed deployment](../architecture/deployment-operational-view.md#proposed-architecture).
 
@@ -45,6 +45,6 @@ All booking channels must coordinate through the chosen authority to satisfy NFR
 
 ## Planning scale and expansion boundary
 
-[P-SCALE](../overview.md#target-businesses-and-planning-scale) is illustrative. Chain-wide access and cross-country data sharing remain unspecified. Check active restaurant membership and role under the [P-STAFF permission model](functional-requirements.md#proposed-staff-permissions).
+[P-SCALE](../overview.md#target-businesses-and-planning-scale) records stakeholder planning estimates; stress profiles remain illustrative. Chain-wide access and cross-country data sharing remain unspecified. Check active Manager membership and required Permission under the [P-STAFF permission model](functional-requirements.md#proposed-staff-permissions).
 
 The [expansion assessment](../architecture/README.md#geographical-expansion-assessment) lists the evidence needed for a future country rollout, including China as an example.

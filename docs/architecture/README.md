@@ -1,6 +1,6 @@
 # Architecture and UML
 
-**Proposed design.** Architecture narrative and ADRs consolidate Zakhar's recorded answers and the Google Docs technical proposals. Existing diagram assets and verification registers still need synchronization; see [source precedence](architecture-baseline.md#consolidation-sources-and-precedence).
+**Proposed design.** Architecture narrative and ADRs consolidate Zakhar's recorded answers and the Google Docs technical proposals. The revised diagrams and verification registers use the same design baseline; partner verification and application tests remain outstanding. See [source precedence](architecture-baseline.md#consolidation-sources-and-precedence).
 
 ## Reading order
 
@@ -16,7 +16,7 @@ Start with the [Architecture Baseline v1.1](architecture-baseline.md) and [Archi
 
 ## Diagram index
 
-Each diagram has one editable source and one PNG export. PNGs remain previous-revision assets pending regeneration; use editable sources as current.
+All 18 maintained diagrams have an editable source and a compiled PNG export. The source guide records the rendering workflow.
 
 | View | Current diagram | Main traceability |
 | --- | --- | --- |
@@ -32,16 +32,18 @@ Each diagram has one editable source and one PNG export. PNGs remain previous-re
 | Sequence | [Table reservation](sequence-diagram.md#table-reservation) | UC-02; atomic booking invariant |
 | Sequence | [Pre-order/checkout exit](sequence-diagram.md#pre-order-and-payment) | UC-03; confirmation, unpaid cancellation and abandonment |
 | Sequence | [Payment outcomes](sequence-diagram.md#payment-initiation-and-outcomes) | UC-03; verified results, timeout, late success and review |
+| Sequence | [Separate bill payment](sequence-diagram.md#separate-restaurant-bill-payment) | UC-06, FR-011, ADR-002; active visit and verified settlement |
 | Sequence | [Waiter call](sequence-diagram.md#waiter-call) | UC-04; routing, receipt, acknowledgement, resolution |
 | State | [PreOrder](../../assets/diagrams/state-preorder/state-preorder.png) | Lab 8, FR-007–FR-009, P-PAY |
 | State | [Payment](../../assets/diagrams/state-payment/state-payment.png) | Lab 8, FR-008, NFR-005, NFR-008, P-PAY |
+| State | [Refund](../../assets/diagrams/state-refund/state-refund.png) | Q-31/Q-32, FR-008/013, ADR-002; independent refund lifecycle |
 | State | [WaiterCall](../../assets/diagrams/state-waiter-call/state-waiter-call.png) | Lab 8, FR-010, FR-014, P-CALL |
 
 [Source and PNG file index](../../assets/diagrams/README.md#files)
 
 ## Scope and modelling conventions
 
-The [functional requirements](../requirements/functional-requirements.md) define scope, priorities, [proposed states](../requirements/functional-requirements.md#proposed-lifecycle-model), and [staff permissions](../requirements/functional-requirements.md#proposed-staff-permissions). The [deployment view](deployment-operational-view.md) groups logical modules in one proposed backend. Bill payment (FR-011) and changes (FR-020/FR-021) have [use cases](../requirements/use-cases.md) and await detailed integration sequences.
+The [functional requirements](../requirements/functional-requirements.md) define scope, priorities, [proposed states](../requirements/functional-requirements.md#proposed-lifecycle-model), and [staff permissions](../requirements/functional-requirements.md#proposed-staff-permissions). The [deployment view](deployment-operational-view.md) groups logical modules in one proposed backend. Bill payment (FR-011) and reservation changes (FR-020) have logical sequences; pre-order changes (FR-021) retain their use case and still need preparation/financial adjustment contracts.
 
 ## Geographical expansion assessment
 

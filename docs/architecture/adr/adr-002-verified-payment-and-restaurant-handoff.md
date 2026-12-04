@@ -16,13 +16,13 @@ FR-008 covers prepayment, FR-011 covers bill payment, and FR-009 covers restaura
 
 ### Checkout and refund contract
 
-Q-29 requires checkout to remain available for 30 minutes from start; release temporary session after expiry and allow eligible restart. A separate shorter quote validity (Google Docs proposed 15 minutes) may be retained only as a distinct proposed quote-refresh rule, not a checkout deadline; reconcile unknown attempts before any new charge. Cancelling unpaid checkout does not cancel the reservation (Q-30).
+Q-29 requires checkout to remain available for 30 minutes from start; release temporary session after expiry and allow eligible restart. The proposed one-order model reopens the same expired draft after validation and starts a fresh window; retain all prior attempt records. A separate shorter quote validity (Google Docs proposed 15 minutes) may be retained only as a distinct proposed quote-refresh rule, not a checkout deadline; reconcile unknown attempts before any new charge. Cancelling unpaid checkout does not cancel the reservation (Q-30).
 
 RefundService owns local Refund records referencing verified successful Payment, stable refund reference, amount/currency and provider result. Apply Q-32 eligibility (cancellation policy, unavailable service, erroneous/duplicate payment or legal entitlement), using original method where supported. Reserve refundable balance atomically for successful and unresolved refunds; reject duplicate/excess requests, reconcile UNKNOWN by same reference, keep Payment.SUCCEEDED immutable. Explicit ISSUE_REFUND permission gates manual requests; automatic policy decisions need attributable audit records. Exact refund amounts, allowed partial refunds and provider-specific contracts remain design gates.
 
 ### Separate POS bill
 
-Q-22 selects POS as final bill source. Retain the Google Docs §2.2 D-05 proposal: RUB minor-unit money values, immutable quoted price snapshot, bill reference/version/remaining amount, POS applies prepayment credit, reject stale bill versions. Manager approves adjustments; Tabiora does not independently change the POS bill. Split payment and custom tax/discount algorithms remain deferred. The bill's payment/refund association needs a detailed model/sequence in the UML stage.
+Q-22 selects POS as final bill source. Retain the Google Docs §2.2 D-05 proposal: RUB minor-unit money values, immutable quoted price snapshot, bill reference/version/remaining amount, POS applies prepayment credit, reject stale bill versions. Manager approves adjustments; Tabiora does not independently change the POS bill. Split payment and custom tax/discount algorithms remain deferred. The proposed ordering class model and [bill sequence](../sequence-diagram.md#separate-restaurant-bill-payment) now make the bill target explicit. Each Payment belongs to exactly one PreOrder or RestaurantBill. POS acknowledgement of settlement is independent of the verified payment result; no second charge while the original is unresolved or settlement is already verified.
 
 ## Alternatives
 

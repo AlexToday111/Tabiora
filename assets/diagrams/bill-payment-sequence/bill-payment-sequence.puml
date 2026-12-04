@@ -1,0 +1,50 @@
+@startuml
+title Tabiora - Separate Restaurant Bill Payment (proposed)
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 15
+autonumber
+actor Customer
+participant "PaymentService" as Payments
+participant "POSIntegration" as POS
+participant "PaymentProviderPort" as Provider
+Customer -> Payments : viewBill(visitEvidence)
+Payments -> Payments : verify active visit and customer scope
+alt Valid visit
+ Payments -> POS : getBill(visitReference)
+ POS --> Payments : billReference, version, remainingAmount, currency
+ Payments --> Customer : authoritative bill snapshot
+ Customer -> Payments : initiateBillPayment(billReference, version, visitEvidence)
+ Payments -> POS : getBill(visitReference)
+ POS --> Payments : current bill snapshot
+ alt Same version and amount; eligible; no unresolved or successful settlement attempt
+  Payments -> Payments : atomically register attempt for bill reference/version
+  Payments -> Provider : initiate(attemptId, amount, currency)
+  alt Verified success
+   Provider --> Payments : verified success
+   Payments -> Payments : persist SUCCEEDED once
+   Payments -> POS : acknowledgeSettlement(billReference, version, attemptId)
+   POS --> Payments : acknowledged / pending / failed
+   Payments --> Customer : payment succeeded; settlement status
+   note over Payments,POS : Retry settlement using same attempt; no second charge.
+  else Verified rejection
+   Provider --> Payments : verified rejection
+   Payments --> Customer : FAILED; no settlement
+  else No verified terminal outcome
+   Payments -> Payments : mark UNKNOWN; block another charge
+   Payments -> Provider : queryStatus(attemptId)
+   Provider --> Payments : verified result / unresolved
+   note over Payments : Apply same outcome guards; retain financial truth.
+   Payments --> Customer : current known outcome; reconcile if unresolved
+  end
+ else Stale bill or attempt blocks initiation
+  Payments --> Customer : refresh or reconcile; no new charge
+ end
+else Invalid or unauthorized visit
+ Payments --> Customer : denied; no bill exposed
+end
+note over Payments,POS
+  POS owns bill amount and prepayment credit.
+  Exact version/settlement contract remains a partner gate.
+end note
+@enduml

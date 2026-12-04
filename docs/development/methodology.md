@@ -8,13 +8,13 @@ A small university team can test floor-plan selection, checkout, and waiter call
 
 | Selection factor | Tabiora-specific reason | Process consequence |
 | --- | --- | --- |
-| Product type | Customers, waiters, and managers use different flows; floor-plan booking and checkout have visible failure paths. | Review each role's prototype and acceptance cases in the same Sprint. |
+| Product type | Customers and Managers use different flows; floor-plan booking and checkout have visible failure paths. | Review customer and permission-specific Manager flows in the same Sprint. |
 | Project scale | The first release is a proposed restaurant pilot; restaurant count, traffic, and geography remain open under D-01/D-08. | Deliver a small, reviewable increment and revise scope after evidence rather than assuming a large deployment. |
 | Team size | Four developers share implementation and testing; Ernest combines Product Owner and Scrum Master accountabilities. | Use one backlog and short coordination meetings, with an explicit owner for ordering work. |
 | Team competence | Third-year students can validate unfamiliar payment, POS, and concurrency behavior before committing to integration details. | Put uncertain flows into prototype tasks and pair them with failure-focused test design. |
 | Business factors | Restaurant rules, partner contracts, and stakeholder availability are not yet fixed; the team also works within a university schedule. | Time-box refinement, record D-IDs, and seek stakeholder decisions at Review before treating rules as accepted. |
 | Required artifacts | The final architecture work needs traceable requirements, use cases, diagrams, decisions, test cases, and mock process records. | Link backlog items and review evidence to FR/NFR/UC and D-IDs; retain the same records across Sprints. |
-| Technological factors | Booking authority may be local or in Restaurant/POS; payment and notification outcomes can arrive late or fail. | Prototype user-facing states first, then implement adapters and recovery paths as testable increments. |
+| Technological factors | POS or a designated reservation system is authoritative; a local simulation is not partner evidence; payment and notification outcomes can arrive late or fail. | Prototype user-facing states first, then implement adapters and recovery paths as testable increments. |
 
 ## Planned prototype validation
 
@@ -22,7 +22,7 @@ A small university team can test floor-plan selection, checkout, and waiter call
 | --- | --- | --- |
 | Discovery and booking | Ask a customer to find a restaurant and select a table/time; simulate two competing booking requests | Observe task completion and comprehension of conflict messages; review P-BOOK and authority decision D-02 |
 | Pre-order checkout | Select dishes, review the amount, then simulate confirmation, rejection, timeout, cancellation before payment, and abandoned checkout | Verify that no unknown payment is presented as failed or paid; review P-PAY with stakeholders |
-| Staff service queue | Ask a waiter to acknowledge and resolve a call; simulate failed notification delivery and unauthorized access | Validate role scope, call state labels, and escalation policy (P-STAFF, P-CALL) |
+| Staff service queue | Ask a Manager with HANDLE_WAITER_CALL to acknowledge and resolve a call; simulate failed notification delivery and unauthorized access | Validate permission scope, call state labels and repeat notification (P-STAFF, P-CALL) |
 
 The prototype tasks focus on the clarity of customer and staff flows. The [Implementation and Testing Plan](implementation-testing.md) describes checks for payment/POS integrations and methods for measuring quality targets.
 
@@ -32,7 +32,7 @@ The prototype tasks focus on the clarity of customer and staff flows. The [Imple
 | --- | --- | --- |
 | Booking | Validate table selection and conflict handling | Clickable prototype, UC-02 walkthrough, and concurrent-request test design. Given one table/interval and two requests, at most one succeeds; the other receives a conflict (FR-005, NFR-004). |
 | Pre-order and payment | Validate honest payment status and restaurant delivery | UC-03 prototype with provider/POS simulations. An unanswered provider request stays UNKNOWN; a duplicate success does not create a second payment or order; delivery failure does not erase payment success. |
-| Restaurant service | Validate scoped waiter and manager roles, including one employee holding both | UC-04/UC-05 prototype and permission cases. An unrelated restaurant's staff cannot access its requests; an acknowledgement is distinguishable from resolution. Proposed permissions must be approved before becoming release acceptance criteria. |
+| Restaurant service | Validate one Manager type with service-only, booking-only and combined grants | UC-04/UC-05 prototype and permission cases. An unrelated restaurant's staff cannot access its requests; an acknowledgement is distinguishable from resolution. Proposed permissions must be approved before becoming release acceptance criteria. |
 
 Quantitative acceptance depends on agreed workloads and targets (D-08).
 
@@ -81,6 +81,6 @@ The records below show how the team would document a requirements discussion and
 
 ## From prototype evidence to implementation work
 
-For waiter-call testing, record the context against UC-04/UC-05, FR-014, NFR-006, and D-11. Test WAITER-only, MANAGER-only, both roles in one restaurant, and different assignments elsewhere. Keep P-STAFF proposed pending approval. Update backlog items for scoped authorization, acknowledgement, and denial tests with criteria and evidence. Select ready items in Sprint Planning and re-test in the increment.
+For waiter-call testing, link UC-04/UC-05, FR-014, NFR-006 and D-11. Test Managers with service-call permissions only, booking permissions only, combined grants and different grants at another restaurant. Update the backlog with scoped authorization, acknowledgement and denial cases. Re-test those paths in the increment.
 
-For abandoned checkout, update UC-03/P-PAY and add expiry and reconciliation tests. Keep the deadline open under Q-29/D-04. Prototype evidence informs backlog ordering. Recorded MoSCoW priorities and service targets require their own decisions.
+For abandoned checkout, link UC-03/P-PAY and test the 30-minute window from checkout start, temporary session release and eligible restart (Q-29). Keep unresolved attempts blocked until reconciled. Use prototype observations to refine the backlog; do not treat a prototype as proof of the service targets.

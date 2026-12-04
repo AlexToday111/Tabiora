@@ -8,7 +8,7 @@ Tabiora is a planned restaurant platform that helps customers choose a restauran
 
 ## Capabilities and architecture
 
-The candidate MVP includes restaurant discovery, table reservations, timed pre-orders and prepayment, waiter calls, in-restaurant bill payment, and staff management of incoming bookings and orders. The [functional requirements](docs/requirements/functional-requirements.md#must-have) define release priorities. The [overview](docs/overview.md#roles-and-responsibilities) covers users and the proposed pilot.
+Release 1 covers discovery, menus, availability, table reservations, pre-orders without mandatory online payment and basic notifications. Release 2 adds prepayment, in-restaurant bill payment and waiter assistance (Q-12/Q-13). Restaurant employees use one Manager type with explicit restaurant-scoped permissions. The [functional requirements](docs/requirements/functional-requirements.md#must-have) define release priorities. The [overview](docs/overview.md#roles-and-responsibilities) covers users and the proposed pilot.
 
 The pilot proposes one modular backend for the Customer App and Staff Interface. It uses logical ports for booking authority, payment verification, restaurant handoff, and staff notifications. See the [Architecture Map](docs/architecture/architecture-map.md).
 
@@ -22,6 +22,9 @@ The pilot proposes one modular backend for the Customer App and Staff Interface.
 | [Architectural constraints](docs/requirements/architectural-constraints.md) | Mandatory constraints and integration recommendations |
 | [Use cases](docs/requirements/use-cases.md) | Role diagrams and UC-01–UC-08 |
 | [Architecture and UML](docs/architecture/README.md) | Baseline, diagrams, ADRs, and deployment view |
+| [ASR traceability](docs/requirements/ASR-Traceability%20Matrix.md) | Architecture drivers, tests and risks |
+| [Risk register](docs/requirements/Risk%20Register.md) | Mitigation, detection and remaining risks |
+| [Verification plan](docs/development/implementation-testing.md) | Planned acceptance and recovery tests |
 | [Open stakeholder questions](docs/requirements/open-questions.md) | Questions, decisions, and proposals |
 | [Development approach](docs/development/methodology.md) | Sprint plan and prototype validation |
 
@@ -34,11 +37,11 @@ The [coursework in Google Docs](https://docs.google.com/document/d/1uYLRcOJxa0YR
 | Topic | [Project overview](docs/overview.md) |
 | Lab 2 — stakeholder questions | [Decision register](docs/requirements/open-questions.md) |
 | Lab 3 — requirements and constraints | [Functional](docs/requirements/functional-requirements.md), [non-functional](docs/requirements/non-functional-requirements.md), and [architectural](docs/requirements/architectural-constraints.md) requirements |
-| Lab 4 — use-case diagram | [Overview and Customer/Waiter/Manager views](docs/requirements/use-cases.md) |
+| Lab 4 — use-case diagram | [Overview and Customer and Manager views](docs/requirements/use-cases.md) |
 | Lab 5 — lifecycle and methodology | [Development approach](docs/development/methodology.md) |
 | Lab 6 — class diagram | [Domain overview and focused class models](docs/architecture/class-diagram.md) |
-| Lab 7 — sequence diagram | [Reservation, pre-order/checkout exit, payment, and waiter-call scenarios](docs/architecture/sequence-diagram.md) |
-| Lab 8 — state diagrams | [PreOrder, Payment, and WaiterCall](assets/diagrams/README.md#state-diagrams) |
+| Lab 7 — sequence diagram | [Reservation, pre-order/checkout exit, prepayment, separate bill payment and waiter-call scenarios](docs/architecture/sequence-diagram.md) |
+| Lab 8 — state diagrams | [PreOrder, Payment, WaiterCall and Refund](assets/diagrams/README.md#state-diagrams) |
 | Lab 9 — architecture decisions | [ADR-001 and ADR-002](docs/architecture/README.md#architecture-decisions-and-operations) |
 | Lab 10 — system architecture and design | [Architecture Map](docs/architecture/architecture-map.md) |
 | Lab 11 — implementation and testing | [Deployment & Operational View](docs/architecture/deployment-operational-view.md) and planned architecture verification |

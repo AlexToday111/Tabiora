@@ -1,6 +1,6 @@
 # Tabiora Architecture Map
 
-**Proposed logical design, text synchronized 2026-12-04.** The current draw.io/PNG still depicts the previous baseline and must be regenerated in the UML stage. The pilot groups the API, core modules, and integration adapters in one backend deployable. [Deployment & Operational View](deployment-operational-view.md#why-a-modular-monolith-for-the-pilot) · [Editable Lab 10 map](https://drive.google.com/file/d/1uazruv4TbqWrvL1MU_owLgO34Xjf3RWy/view)
+**Proposed logical design, consolidated 2026-12-04.** The draw.io source and PNG use the revised POS/designated authority, Manager permissions and payment/refund boundary. The pilot groups the API, core modules, and integration adapters in one backend deployable. [Deployment & Operational View](deployment-operational-view.md#why-a-modular-monolith-for-the-pilot) · [Editable Lab 10 map](https://drive.google.com/file/d/1uazruv4TbqWrvL1MU_owLgO34Xjf3RWy/view)
 
 ![Tabiora Architecture Map showing the Tabiora boundary, logical modules, external systems, and legend](../../assets/diagrams/architecture-map/architecture-map.png)
 
@@ -21,7 +21,7 @@ Traceability: smartphone access (AC-003), staff operations (FR-012–FR-014, NFR
 | `Refund` | Tabiora owns request/attempt state and reserved refundable balance; payment provider owns verified refund outcome. Original Payment status remains immutable. | Q-31/Q-32, FR-008, FR-013, NFR-008, ADR-002 |
 | `Manager` / `Permission` | Tabiora owns restaurant-scoped membership and explicit grants; anonymous users receive availability projection only. | Q-33, NFR-006, AC-004 |
 | `DeliveryStatus` | Tabiora tracks restaurant handoff separately. Agreed Restaurant/POS acknowledgement establishes `DELIVERED`. D-06 governs acknowledgement and recovery. | FR-009, AC-005–AC-006, P-INTEGRATION, [ADR-002](adr/adr-002-verified-payment-and-restaurant-handoff.md) |
-| `WaiterCall` | Tabiora retains the call. Endpoint receipt establishes `NOTIFIED` under P-CALL. An authorized staff member with handling Permission in that restaurant establishes `ACKNOWLEDGED`. Manager receives initial/repeat notification (Q-34/Q-35); exact retry schedule remains proposed. | FR-010, FR-014, NFR-002, NFR-006, AC-004 |
+| `WaiterCall` | Tabiora retains the call. Endpoint receipt establishes `NOTIFIED` under P-CALL. A Manager with active membership and HANDLE_WAITER_CALL atomically claims a NOTIFIED call; resolution checks the assigned handler and current permission. Manager receives initial/repeat notification (Q-34/Q-35); exact retry schedule remains proposed. | FR-010, FR-014, NFR-002, NFR-006, AC-004 |
 
 Proposed PostgreSQL persistence stores Tabiora-owned records, pending requests, authoritative reservation references/snapshots and outbox. The POS/designated system owns confirmed booking writes. Handoff starts from confirmed reservations or eligible confirmed pre-orders (release 1 unpaid; release 2 verified paid if required). Candidate recovery reuses stable references and versions. Partner capabilities and acknowledgement contracts require verification. [Architecture Baseline v1.1](architecture-baseline.md) · [Proposed lifecycle model](../requirements/functional-requirements.md#proposed-lifecycle-model)
 
@@ -31,7 +31,7 @@ Proposed PostgreSQL persistence stores Tabiora-owned records, pending requests, 
 | --- | --- |
 | Application API and access control | Validate customer ownership, active Manager membership and explicit Permission on each action. Public discovery and availability projections expose no individual booking. |
 | Discovery/content | POS-managed menu/prices synchronized; manager maintains non-POS-owned content/floor plan. Cache external source, version and retrieval time; availability preview is advisory. |
-| BookingService / BookingAuthority | Coordinate per-restaurant confirmation mode, pending requests, createIfAvailable(requestId, restaurant, table, interval, guestCount), changeIfAvailable and authoritative lookup; no independent local commit. |
+| BookingService / BookingAuthority | Coordinate per-restaurant confirmation mode, pending requests, createIfAvailable(requestId, restaurant, table, interval, guestCount), changeIfAvailable, cancelIfPermitted and authoritative lookup; no independent local commit. |
 | Order / Payment / Refund | Maintain order/quote and local payment/refund attempts. PaymentProviderPort initiate, verify, query and refund operations use stable references. POS bill flow is separate. |
 | POSIntegration | Send/acknowledge businessRef and version; keep independent delivery state; reconcile before replay. A booking already committed by POS is not created again. |
 | WaiterCall / StaffNotifier | Active visit verified with restaurant/table QR or manual fallback; notify manager first/retry manager, authorized staff handle. Endpoint receipt and acknowledgement separate. |
