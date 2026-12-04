@@ -8,15 +8,15 @@ All checks are planned. R1 and R2 follow Q-12/Q-13. Unallocated enhancements ret
 | FR-002 / S-02, D-01 | R1 | UC-01, Discovery | All matches satisfy filters; invalid range rejected. TC-DISC-01 |
 | FR-003 / S-02, D-10 | R1 | UC-01, Discovery | Correct restaurant; missing/stale record marked. TC-DISC-02 |
 | FR-004 / S-02, F-01 | R1 | UC-01/02, BookingAuthority, ADR-001 | Correct floor plan; unavailable preview never confirms. TC-DISC-02 |
-| FR-005 / S-02, F-01/02 | R1 | UC-02, ADR-001 | Automatic/manual confirmation, explicit pending, conflict/invalid/outage distinct; no duplicate. TC-BOOK-01–03/05/07 |
-| FR-006 / S-02, D-10 | R1 | UC-01/03, Discovery | Menu for selected restaurant; missing data marked. TC-DISC-02 |
+| FR-005 / S-02, F-01/02 | R1 | UC-02, ADR-001 | Automatic/manual confirmation, explicit pending, conflict/invalid/outage distinct; no duplicate. TC-BOOK-01–03/05/07. Policy-eligible cancellation and basic updates: TC-CANCEL-01, TC-NOTIFY-01. |
+| FR-006 / S-02, D-10 | R1 | UC-01/03, Discovery | Menu for selected restaurant; missing data marked. TC-DISC-02. R1 essential text under degraded connectivity: TC-TEXT-01. |
 | FR-007 / S-02, F-02 | R1 | UC-03, Order | Owned booking, correct quantities/ready time; eligible unpaid acceptance without Payment; expired checkout restart. TC-ORDER-01/02, TC-PAY-07 |
-| FR-008 / S-02, F-03 | R2 | UC-03, ADR-002 | Verified success, rejection/UNKNOWN, late review, deduplication and eligible separate refunds. TC-PAY-01–07, TC-REFUND-01–02 |
+| FR-008 / S-02, F-03 | R2 | UC-03, ADR-002 | Verified success, rejection/UNKNOWN, late review, deduplication and eligible separate refunds. TC-PAY-01–07, TC-REFUND-01–02. Late rejection versus success: TC-LATE-01. |
 | FR-009 / S-02, F-03 | R1 | UC-02/03, POSIntegration, ADR-002 | Agreed receipt; failed handoff independent of booking/payment. TC-POS-01/02 |
 | FR-010 / S-02, D-07 | R2 | UC-04, WaiterCall | Valid visit creates call; invalid token rejected; receipt distinct. TC-CALL-01/02/04 |
 | FR-011 / S-02, D-05 | R2 | UC-06, PaymentProviderPort, POS | Correct bill/version; unknown/stale bill not marked paid; no double settlement. TC-BILL-01 |
 | FR-012 / S-02, F-04 | R1 | UC-05, Access Control | Manager sees and manages scoped bookings; stale/foreign action rejected. TC-STAFF-01, TC-AUTH-01 |
-| FR-013 / S-02, F-04 | R1 | UC-05, Access Control | Scoped pre-orders; forbidden change denied. TC-STAFF-01, TC-AUTH-01 |
+| FR-013 / S-02, F-04 | R1 | UC-05, Access Control | Scoped pre-orders; forbidden change denied. TC-STAFF-01, TC-AUTH-01. Ready notification and scoped transaction download: TC-NOTIFY-01, TC-REPORT-01. |
 | FR-014 / S-02, F-04 | R2 | UC-04, StaffNotifier | Receipt recorded; failure explicit; acknowledgement separate. TC-CALL-01–04 |
 | FR-015 / S-02, D-09 | Unallocated | UC-08, Discovery | Current occupied/available ratio and timestamp; missing data marked. TC-LATER-01 |
 | FR-016 / S-02, D-12 | Unallocated | UC-08, Discovery | Menu level matches network; text fallback. TC-LATER-02 |
@@ -68,14 +68,14 @@ Each row points from a verbatim answer in the [register](Requirements%20Elicitat
 | Q-10 | When should the first version launch? | D-01 | D-01 |
 | Q-11 | What budget is available? | D-01 | D-01 |
 | Q-12 | How should functionality be introduced over successive releases? | D-01 | FR-005/007/008/010/011 |
-| Q-13 | Which recorded capabilities are essential for the first usable release? | D-01 | FR-001–007/009 |
+| Q-13 | Which recorded capabilities are essential for the first usable release? | D-01 | FR-001 through FR-007, FR-009 and FR-013; TC-NOTIFY-01 |
 | Q-14 | Which restaurant filters do customers need for the first release, beyond dish, price, and distance? | D-01 | FR-002 |
 | Q-15a | Which restaurant-side reservation operations should Tabiora support? | D-02 | FR-012/013, AC-005 |
-| Q-15b | Which restaurant-side pre-order operations should Tabiora support? | D-02 | FR-012/013, AC-005 |
+| Q-15b | Which restaurant-side pre-order operations should Tabiora support? | D-02 | FR-013, AC-005; TC-STAFF-01 and TC-NOTIFY-01 (R1); eligible refunds in R2 |
 | Q-15c | Which restaurant-side table-availability operations should Tabiora support? | D-02 | FR-012/013, AC-005 |
 | Q-16 | Which existing restaurant systems must Tabiora connect to? | D-02 | AC-001/005/006 |
-| Q-17 | Which staff tasks require management access, and from which devices or contexts? | D-02 | FR-012/013, NFR-006 |
-| Q-18 | What accounting functionality, if any, is expected from Tabiora? | D-02 | D-02, FR-011 |
+| Q-17 | Which staff tasks require management access, and from which devices or contexts? | D-02 | FR-012/013, NFR-006; TC-AUTH-01 and TC-REPORT-01 |
+| Q-18 | What accounting functionality, if any, is expected from Tabiora? | D-02 | FR-013 (R1 records and export), FR-008/011 (R2 financial initiation); TC-REPORT-01 |
 | Q-19a | Which payment methods must be supported for prepayment? | D-04 | FR-008/011, ADR-002 |
 | Q-19b | Which payment methods must be supported for bill payment? | D-04 | FR-008/011, ADR-002 |
 | Q-19c | Which payment-related services are expected beyond initiation, such as verification or reconciliation? | D-04 | FR-008/011, ADR-002 |
@@ -87,14 +87,14 @@ Each row points from a verbatim answer in the [register](Requirements%20Elicitat
 | Q-25 | Until when may a customer change a reservation? | D-03 | FR-020 |
 | Q-26 | Which details of a confirmed pre-order may a customer change? | D-03 | FR-021 |
 | Q-27 | Until when may a customer change a pre-order? | D-03 | FR-021 |
-| Q-28 | When may a customer cancel a visit? | D-03 | FR-005, D-03 |
+| Q-28 | When may a customer cancel a visit? | D-03 | FR-005; TC-CANCEL-01 |
 | Q-29 | How long should an unfinished pre-order remain available for checkout? | D-04 | FR-007/008 |
 | Q-30 | What should happen to the table reservation when a customer cancels an unpaid pre-order? | D-03 | FR-005/007 |
 | Q-31 | How should a received payment be handled after the visit or order is no longer valid? | D-04 | FR-008, ADR-002 |
 | Q-32 | Under what circumstances should a payment be refunded? | D-04 | FR-008/011, ADR-002 |
-| Q-33a | Which reservation actions may a MANAGER perform? | D-11 | FR-012/013, NFR-006 |
-| Q-33b | Which pre-order actions may a MANAGER perform? | D-11 | FR-012/013, NFR-006 |
-| Q-33c | Which menu, table-availability, and waiter-call actions require explicit authorization? | D-11 | FR-012/013, NFR-006 |
+| Q-33a | Which reservation actions may a MANAGER perform? | D-11 | FR-012, NFR-006; TC-AUTH-01, TC-CANCEL-01 |
+| Q-33b | Which pre-order actions may a MANAGER perform? | D-11 | FR-013, NFR-006; TC-STAFF-01, TC-REFUND-01 |
+| Q-33c | Which menu, table-availability, and waiter-call actions require explicit authorization? | D-11 | FR-004/010/012/014, NFR-006; TC-AUTH-02, TC-CALL-03 |
 | Q-34 | Which staff members should receive a customer waiter call for a given restaurant/service context? | D-07 | FR-014 |
 | Q-35 | What should happen when no staff member responds to a waiter call? | D-07 | FR-014 |
 | Q-36 | What evidence is acceptable to confirm that a customer is on premises for a waiter call or bill payment? | D-07 | FR-010/011 |
@@ -109,6 +109,6 @@ Each row points from a verbatim answer in the [register](Requirements%20Elicitat
 | Q-44 | When may scheduled maintenance interrupt service? | D-08 | NFR-003 |
 | Q-45a | Which mobile platforms must be supported? | D-08 | NFR-007, AC-003 |
 | Q-45b | Which browser versions must be supported? | D-08 | NFR-007, AC-003 |
-| Q-46 | What menu content should remain usable on a slow connection? | D-12 | FR-016, NFR-012 |
+| Q-46 | What menu content should remain usable on a slow connection? | D-12 | FR-006 (R1 essential text), FR-016 (optional media), NFR-012; TC-TEXT-01 |
 | Q-47 | How long should customer activity and preference information be retained, and who may access it? | D-09 | FR-017/018 |
 | Q-48 | Who should investigate a payment whose outcome is still unknown? | D-04 | FR-008, ADR-002 |
