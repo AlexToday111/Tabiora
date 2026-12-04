@@ -47,11 +47,11 @@ Columns follow the requested chain: Business goal → Requirement(s) → Use Cas
 | ASR | Business goal | FR/NFR/AC | Use Case | Architecture component / ADR / proposal | Test case | Risk |
 | --- | --- | --- | --- | --- | --- | --- |
 | ASR-01 | Reduce booking uncertainty; booking integrity | NFR-004 (Approved invariant); FR-005 (Partial); AC-005 (Partial) | UC-02, UC-07 | BookingAuthority; ADR-001; P-BOOK; D-02/D-03 | TC-BOOK-01–06, TC-BOOK-07, TC-CONTRACT-01 | RISK-001 (double booking / data-owner disagreement) |
-| ASR-02 | Reduce payment friction before and during visit | FR-008, FR-011 (Partial); NFR-008 (Approved invariant for logging); AC-002 (recommended) | UC-03, UC-06, UC-07 | PaymentProviderPort; RefundService; ADR-002; P-PAY | TC-PAY-01–07, TC-REFUND-01–02, TC-BILL-01 | RISK-002 (UNKNOWN/late/duplicate payment) |
+| ASR-02 | Reduce payment friction before and during visit | FR-008, FR-011 (Partial); NFR-008 (Approved invariant for logging); AC-002 (recommended) | UC-03, UC-05, UC-06, UC-07 | PaymentProviderPort; RefundService; separate RestaurantBill target; ADR-002; P-PAY | TC-PAY-01–07, TC-REFUND-01–02, TC-BILL-01 | RISK-002 (UNKNOWN/late/duplicate payment) |
 | ASR-03 | Protect restaurant data and staff operations | NFR-006, AC-004 (Approved invariants); FR-012–FR-014 (Partial) | UC-04, UC-05 | Manager membership and Permission; P-STAFF; D-11 | TC-AUTH-01–02, TC-STAFF-01, TC-CALL-03 | RISK-004 (cross-restaurant access) |
 | ASR-04 | Restaurant must receive confirmed information | FR-009 (Partial); AC-001, AC-005, AC-006 (Approved/recommended) | UC-02, UC-03 | POSIntegration; DeliveryStatus; outbox; ADR-002 | TC-POS-01–02, TC-ORDER-02, TC-CONTRACT-01 | RISK-003 (POS unavailable / undelivered handoff) |
 | ASR-05 | Fast, predictable customer experience | NFR-001, NFR-002, NFR-009, NFR-010 (targets recorded); AC-003/NFR-007 (Partial) | UC-01, UC-02, UC-04 | Outcome-aware latency; Quality Attributes; D-08 | TC-NFR-01 | RISK-005 (unverified performance/measurement conditions) |
-| ASR-06 | Booking and payment availability | NFR-003 (Partial); AC-002 (recommended) | UC-02, UC-03, UC-06 | Probes and recovery; deployment view; D-08 | TC-NFR-02, TC-REC-01 | RISK-005 (unverified availability) |
+| ASR-06 | Booking and payment availability | NFR-003 (Partial); AC-002 (recommended) | UC-02, UC-03, UC-06 | Probes and recovery; deployment view; D-08 | TC-NFR-02, TC-REC-01 | RISK-005 (unverified availability), RISK-011 (recovery/data loss) |
 | ASR-07 | Waiter call reaches staff | NFR-002 (target recorded); FR-010, FR-014 (Partial); D-07 (routing recorded) | UC-04 | StaffNotifier; P-CALL; Manager Permission; D-07 | TC-CALL-01–04, TC-NFR-01 | RISK-009 (waiter-call delivery/acknowledgement) |
 | ASR-08 | Multi-restaurant architecture | AC-004 (Approved invariant); NFR-011 (Partial); NFR-006 (Approved invariant) | UC-05; onboarding verification (NFR-011) | Restaurant-scoped Manager membership; modular backend; D-01/D-02 | TC-NFR-05, TC-AUTH-01–02 | RISK-004 (cross-restaurant access), RISK-007 (scope/timeline dependency) |
 
@@ -60,7 +60,7 @@ Columns follow the requested chain: Business goal → Requirement(s) → Use Cas
 - **Recorded vs proposed vs verified.** Q-answers record stakeholder targets; design choices select mechanisms; implementation and partner test evidence remain pending. No test is marked passed.
 - **Test cases are references, not new requirements.** IDs point to the [Implementation and Testing Plan](../development/implementation-testing.md), consolidated from Google Docs §6.9. New regression IDs cover the selected project decisions.
 - **Proposed evaluation targets** (if used in any appendix) must be labelled “Proposed evaluation target — not approved” and must not appear in stakeholder commitments or as accepted NFRs.
-- **Risks** retain RISK-001–RISK-010; residual risk is not reduced merely because a policy is recorded. Mitigation must be implemented and observed.
+- **Risks** retain RISK-001–RISK-010 and the proposed RISK-011 from the Google Docs maintenance plan; residual risk is not reduced merely because a policy is recorded. Mitigation must be implemented and observed.
 - **Full requirement registry** remains authoritative: FR-001–FR-027 in `functional-requirements.md`; NFR-001–NFR-012 and verification methods in `non-functional-requirements.md`; AC-001–AC-006 in `architectural-constraints.md`; D-01–D-13 and Q-01–Q-48 in `open-questions.md`. This matrix adds traceability and ASR rationale; it does not change any priority or scope.
 
 ## 6. Coverage check

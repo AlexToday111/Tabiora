@@ -1,6 +1,6 @@
 # Tabiora Diagram Assets
 
-Each maintained diagram has one directory, one editable source, and one PNG with matching lowercase kebab-case names. Sources revised for unified Manager; PNG exports remain stale until rendered and visually verified.
+Each maintained diagram has one directory and editable source; generated PNGs use matching lowercase kebab-case names. New bill and Refund sources await first export. Sources revised for unified Manager; PNG exports remain stale until rendered and visually verified.
 
 ## Files
 
@@ -18,6 +18,7 @@ Each maintained diagram has one directory, one editable source, and one PNG with
 | General use cases | [puml](use-case-general/use-case-general.puml) | [PNG](use-case-general/use-case-general.png) |
 | Manager use cases | [puml](use-case-manager/use-case-manager.puml) | [PNG](use-case-manager/use-case-manager.png) |
 | Manager service-call focus (legacy path) | [puml](use-case-waiter/use-case-waiter.puml) | [PNG](use-case-waiter/use-case-waiter.png) |
+| Separate restaurant bill payment | [puml](bill-payment-sequence/bill-payment-sequence.puml) | Pending export |
 | Waiter-call sequence | [puml](waiter-call-sequence/waiter-call-sequence.puml) | [PNG](waiter-call-sequence/waiter-call-sequence.png) |
 
 ### State diagrams
@@ -28,6 +29,7 @@ Standalone editable views from Lab 8.
 | --- | --- | --- |
 | Payment | [drawio](state-payment/state-payment.drawio) | [PNG](state-payment/state-payment.png) |
 | PreOrder | [drawio](state-preorder/state-preorder.drawio) | [PNG](state-preorder/state-preorder.png) |
+| Refund | [puml](state-refund/state-refund.puml) | Pending export |
 | WaiterCall | [drawio](state-waiter-call/state-waiter-call.drawio) | [PNG](state-waiter-call/state-waiter-call.png) |
 
 ## Rendering

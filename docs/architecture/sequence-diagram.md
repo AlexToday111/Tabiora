@@ -1,6 +1,6 @@
 # Sequence Diagrams
 
-**Proposed interactions** for booking, checkout, payment, and waiter calls.
+**Proposed interactions** for booking, checkout, prepayment, bill payment and waiter calls. PNGs remain previous-revision exports until regenerated and reviewed.
 
 ## Design assumptions
 
@@ -16,7 +16,7 @@ The [baseline](architecture-baseline.md) defines invariants. See the [proposed l
 
 The preview is advisory. Manual mode requires an authorized Manager with CONFIRM_RESERVATION; automatic mode submits directly to the authority. Both commit atomically. Late changes preserve the original until approved and committed. `BookingAuthority.createIfAvailable` decides and writes atomically across participating channels. `SOURCE_UNAVAILABLE` leaves confirmation unestablished. Verify any uncertain write at the authority, since a lost reply can follow a commit. See [ADR-001](adr/adr-001-authoritative-booking.md) for the outcome contract.
 
-Failed handoff leaves the finite reservation intact. The booked end releases the interval. Cancellation follows the separate visit lifecycle under P-BOOK (D-03).
+A missing acknowledgement remains PENDING; explicit failure or exhausted recovery becomes FAILED. Neither changes the finite reservation. The booked end releases the interval. Cancellation follows P-BOOK; the authority must confirm it before Tabiora marks the booking CANCELLED. Reconcile an unknown cancellation by its original request ID.
 
 ## Pre-order and payment
 
@@ -37,7 +37,7 @@ OrderService creates DRAFT, accepts selected items/quantities, and validates a q
 | Explicitly cancel | CANCELLED | No attempt created | Not automatically cancelled |
 | Leave without confirming | DRAFT, then EXPIRED at the proposed finite deadline | No attempt created | Not automatically cancelled; booked interval remains finite |
 
-A draft adds no table hold. Q-29 establishes 30 minutes from checkout start; eligible restart is allowed after expiry. Initiation and cancellation/expiry evaluate the same current state. Reconcile the existing attempt if initiation wins the race. [Checkout rules](../requirements/functional-requirements.md#checkout-exits-and-financial-consistency)
+A draft adds no table hold. Q-29 establishes 30 minutes from checkout start; eligible restart reopens the same expired draft in the proposed model, revalidating items, visit and attempt history and starting a fresh checkout window. No timer runs before checkout begins. Initiation and cancellation/expiry evaluate the same current state. Reconcile the existing attempt if initiation wins the race. [Checkout rules](../requirements/functional-requirements.md#checkout-exits-and-financial-consistency)
 
 ## Payment initiation and outcomes
 
@@ -61,7 +61,11 @@ PaymentService rechecks order, quote, reservation and outstanding-attempt eligib
 
 Callbacks and reconciliation use the same eligibility checks. If payment success was recorded before an interruption, recover order and handoff effects with the same attempt or business reference. Q-31/Q-32 require eligible refund after verification or authorized review; manual initiation requires ISSUE_REFUND, separate Refund record and same-reference reconciliation. [ADR-002](adr/adr-002-verified-payment-and-restaurant-handoff.md)
 
-FR-011 bill settlement is a separate flow. [UC-06](../requirements/use-cases.md#uc-06--pay-the-restaurant-bill)
+## Separate restaurant bill payment
+
+[PlantUML source](../../assets/diagrams/bill-payment-sequence/bill-payment-sequence.puml) · [UC-06](../requirements/use-cases.md#uc-06--pay-the-restaurant-bill)
+
+**Traceability:** FR-011, Q-22/Q-36, NFR-006/NFR-008, ADR-002, TC-BILL-01. Verify an active visit and customer scope before reading the POS bill. Read the authoritative bill version and remaining amount again before initiation. Reject a stale amount, wrong visit or unresolved/previously successful settlement attempt. Persist the verified financial result once and reconcile POS acknowledgement with the same attempt reference. A successful pre-order payment does not automatically settle the bill. Exact POS version/settlement contract remains a partner gate. The source is available; its first PNG export is pending.
 
 ## Waiter call
 
@@ -71,7 +75,14 @@ FR-011 bill settlement is a separate flow. [UC-06](../requirements/use-cases.md#
 
 **Start:** customer requests service in a validated restaurant/table context. **End:** rejected context, explicit delivery failure, or a retained call progressing through staff acknowledgement/resolution. **Traceability:** UC-04, FR-010/FR-014, NFR-002/NFR-006.
 
-CallService routes through StaffNotifier. Endpoint receipt gives `NOTIFIED`. Manager with HANDLE_WAITER_CALL in the active restaurant can record `ACKNOWLEDGED` and `RESOLVED`; initial and repeat notification target a manager with RECEIVE_WAITER_CALL. Failed or unknown receipt leaves `DELIVERY_FAILED`. Any reroute retains the call reference. Verify active visit by restaurant/table QR or manual fallback; exact retry timing remains open. [Staff permissions](../requirements/functional-requirements.md#proposed-staff-permissions)
+CallService routes through StaffNotifier. Endpoint receipt gives `NOTIFIED`. A Manager with active membership and HANDLE_WAITER_CALL can atomically claim a NOTIFIED call; the assigned handler with current permission can resolve it. Concurrent or stale actions do not overwrite the assignment; initial and repeat notification target a manager with RECEIVE_WAITER_CALL. Failed or unknown receipt leaves `DELIVERY_FAILED`. Any reroute retains the call reference. Verify active visit by restaurant/table QR or manual fallback; exact retry timing remains open. [Staff permissions](../requirements/functional-requirements.md#proposed-staff-permissions)
+
+## State-machine scope and consistency
+
+- [PreOrder](../../assets/diagrams/state-preorder/state-preorder.drawio): checkout and financial eligibility only. EXPIRED is restartable under the stated guard; preparation and paid-order adjustment remain separate business rules.
+- [Payment](../../assets/diagrams/state-payment/state-payment.drawio): durable attempt registration, verified terminal outcomes, same-reference reconciliation. The attempt targets either a pre-order or a POS bill.
+- [WaiterCall](../../assets/diagrams/state-waiter-call/state-waiter-call.drawio): endpoint receipt, repeated Manager notification, atomic acknowledgement and authorized resolution.
+- [Refund](../../assets/diagrams/state-refund/state-refund.puml): proposed independent financial lifecycle; reserve balance before provider initiation, preserve UNKNOWN and reconcile by the same reference. Original Payment status is immutable.
 
 ## Consistency and source coverage
 

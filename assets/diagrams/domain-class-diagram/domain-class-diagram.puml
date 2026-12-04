@@ -46,7 +46,7 @@ PreOrder "1" *-- "0..*" OrderItem
 OrderItem "0..*" -- "1" MenuItem
 PreOrder "0..1" -- "0..*" Payment : attempts
 RestaurantBill "0..1" -- "0..*" Payment : attempts
-Reservation "1" -- "0..1" RestaurantBill : POS reference
+Reservation "0..1" -- "0..1" RestaurantBill : optional booking link
 note right of Payment
   Exactly one payment target:
   PreOrder or RestaurantBill (XOR).

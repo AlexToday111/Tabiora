@@ -16,7 +16,7 @@ Start with the [Architecture Baseline v1.1](architecture-baseline.md) and [Archi
 
 ## Diagram index
 
-Each diagram has one editable source and one PNG export. PNGs remain previous-revision assets pending regeneration; use editable sources as current.
+Each diagram has an editable source and normally a PNG export; the new bill and Refund sources await their first export. PNGs remain previous-revision assets pending regeneration; use editable sources as current.
 
 | View | Current diagram | Main traceability |
 | --- | --- | --- |
@@ -32,9 +32,11 @@ Each diagram has one editable source and one PNG export. PNGs remain previous-re
 | Sequence | [Table reservation](sequence-diagram.md#table-reservation) | UC-02; atomic booking invariant |
 | Sequence | [Pre-order/checkout exit](sequence-diagram.md#pre-order-and-payment) | UC-03; confirmation, unpaid cancellation and abandonment |
 | Sequence | [Payment outcomes](sequence-diagram.md#payment-initiation-and-outcomes) | UC-03; verified results, timeout, late success and review |
+| Sequence | [Separate bill payment](sequence-diagram.md#separate-restaurant-bill-payment) | UC-06, FR-011, ADR-002; active visit and verified settlement |
 | Sequence | [Waiter call](sequence-diagram.md#waiter-call) | UC-04; routing, receipt, acknowledgement, resolution |
 | State | [PreOrder](../../assets/diagrams/state-preorder/state-preorder.png) | Lab 8, FR-007–FR-009, P-PAY |
 | State | [Payment](../../assets/diagrams/state-payment/state-payment.png) | Lab 8, FR-008, NFR-005, NFR-008, P-PAY |
+| State | [Refund source](../../assets/diagrams/state-refund/state-refund.puml) | Q-31/Q-32, FR-008/013, ADR-002; independent refund lifecycle |
 | State | [WaiterCall](../../assets/diagrams/state-waiter-call/state-waiter-call.png) | Lab 8, FR-010, FR-014, P-CALL |
 
 [Source and PNG file index](../../assets/diagrams/README.md#files)
