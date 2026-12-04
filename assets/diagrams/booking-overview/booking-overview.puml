@@ -4,13 +4,17 @@ skinparam shadowing false
 skinparam defaultFontSize 17
 skinparam sequenceMessageAlign center
 actor Customer
+actor Manager
 participant BookingService as Booking
 participant BookingAuthority as Authority
 participant POSIntegration as POS
 Customer -> Booking : Request table and interval
 opt Manual confirmation
  Booking --> Customer : Pending Manager approval
- note over Booking : Check Manager grant before commit.\nA rejected request stops here.
+ Manager -> Booking : Approve request for this restaurant
+ break Rejected or unauthorized
+  Booking --> Manager : No booking committed
+ end
 end
 Booking -> Authority : createIfAvailable(requestId)
 alt Confirmed by authority

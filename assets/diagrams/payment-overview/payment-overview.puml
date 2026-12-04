@@ -20,6 +20,7 @@ alt Verified success
  Payment -> Order : Check fulfilment eligibility
  note over Payment,Order : Eligible order can proceed to handoff.\nLate or ineligible success goes to refund or review.
 else Verified rejection
- Payment --> Customer : Failed; order remains unpaid
+ Payment -> Payment : Record FAILED once
+ note over Payment,Order : Eligible order stays AWAITING_PAYMENT.\nIneligible order stays in review; no refund.
 end
 @enduml

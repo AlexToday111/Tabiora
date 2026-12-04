@@ -73,7 +73,7 @@ else Initiation accepted: register attempt and AWAITING_PAYMENT atomically
   end
  else Verified rejection
   ||18||
-  note over Payments,Order : Payment = FAILED; eligible order may retry.
+  note over Payments,Order : Payment = FAILED; eligible order stays AWAITING_PAYMENT.\nIneligible order stays REVIEW_REQUIRED; no refund or fulfilment.
   Payments --> Customer : payment rejected
  else No verified terminal result
   ||18||

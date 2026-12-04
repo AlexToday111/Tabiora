@@ -5,6 +5,7 @@ on:
     branches:
       - docs/final-uml-audit
       - docs/final-sad-consolidation
+      - docs/academic-report-expansion
     paths:
       - 'assets/diagrams/**'
       - '.github/workflows/render-uml.yml'

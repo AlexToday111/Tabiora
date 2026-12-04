@@ -178,6 +178,16 @@ All original IDs retained. The scenarios below preserve the existing Google Docs
 
 Google Docs §6.9 proposes TLS 1.2+, 360–430 px portrait viewport tests, 80% line and 70% branch coverage per affected critical module; these are technical test proposals, not new stakeholder targets. Proposed stricter performance values and 99.9% availability in the old Google Docs table are superseded by recorded Q-39–Q-43 as acceptance criteria. [Original verification plan](https://docs.google.com/document/d/1uYLRcOJxa0YR9Lsh4C2f--5P2zQ14fUCAJ1MeqVXjpA/edit#heading=h.yoy2pj10gl3b).
 
+## Additional planned acceptance cases
+
+| Case | Fixture and action | Observable result |
+| --- | --- | --- |
+| TC-CANCEL-01 ? FR-005/Q-28 | Before arrival, cancel an owned confirmed reservation under an eligible policy. Repeat after a lost reply and attempt cancellation of another customer?s visit. | Show applicable refund conditions before submission. Resolve original authority reference, release capacity once, deny the foreign request and never infer a refund. |
+| TC-NOTIFY-01 ? FR-005/009/013 | Confirm and cancel a booking in separate fixtures. Mark an accepted order ready. Replay each event. | Correct customer receives the applicable basic status update. Replay causes no new business transition. Check unavailable delivery separately from booking or readiness. |
+| TC-REPORT-01 ? FR-013/Q-17/18 | Seed two restaurants with order totals, known payment references and recorded refunds. Request a transaction download with and without scoped management access. | Authorized export matches available records for one restaurant; foreign rows and provider secrets are absent. An empty period creates no financial transaction. |
+| TC-TEXT-01 ? FR-006/Q-46 | Block media transfers on a slow client and open the R1 menu. | Dish name, description, price, ingredients, allergens and dietary labels remain accessible. No optional media component is required. |
+| TC-LATE-01 ? FR-008 | Expire checkout with an UNKNOWN attempt. In separate fixtures deliver verified rejection and verified success twice. | Rejection records FAILED and leaves the ineligible order in review. Success records SUCCEEDED once, triggers eligible refund or review and never dispatches an ineligible order. |
+
 ## Team review and handoff
 
 Masha prepares the Development Process and Implementation & Testing sections, including the testing policy, test cases, and release-gate criteria, and passes the reviewed text to Ernest for final PDF assembly. Ernest reviews deployable topology, booking authority, partner adapters, migration/recovery, and production ownership; Zakhar checks NFR targets, workloads, traceability, and risk priority; Nikita checks state transitions and guards against the maintained UML. The team and business representatives still need to settle D-01–D-08 and D-11 where they affect release. [Lab 5 process](methodology.md) and [Lab 12 maintenance source](https://docs.google.com/document/d/1uYLRcOJxa0YR9Lsh4C2f--5P2zQ14fUCAJ1MeqVXjpA/edit#heading=h.y2765f5mg2kr) are related plans. This document is ready for technical review, not a claim of team approval.

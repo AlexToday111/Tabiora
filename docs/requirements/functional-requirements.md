@@ -85,3 +85,7 @@ Manager is the sole employee type; each action checks the explicit permission wi
 ### Multiple responsibilities per employee
 
 P-STAFF defines one Manager membership per User and restaurant, with a restaurant-scoped Set of Permission values. There is no separate Waiter actor, employee subclass or StaffRole enum. The same person may have different permissions at different restaurants; no grant crosses restaurant boundaries. Default grants and identity mechanism remain open in D-11.
+
+## Release-specific acceptance
+
+Q-13/Q-15b require basic customer confirmation, cancellation and order-ready updates in R1. FR-005 cancellation follows the restaurant policy before arrival, with refund terms shown before submission (Q-28). Under FR-006, essential menu text remains usable on slow connections in R1 (Q-46). FR-013 includes restaurant-scoped records and downloadable transaction reports under Q-17/Q-18; use only available financial records. Online collection and eligible refunds start in R2. See the [acceptance catalogue](Requirements.md) and [planned cases](../development/implementation-testing.md#additional-planned-acceptance-cases).
