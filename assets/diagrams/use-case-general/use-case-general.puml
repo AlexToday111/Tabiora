@@ -55,6 +55,7 @@ Bill -- Customer
 Call -- Customer
 Search <.. Filter : <<extend>>\n[filters selected]
 Book ..> Conflict : <<include>>
+Conflict -- POS
 Prepay --|> PhonePayment
 Bill --|> PhonePayment
 Prepay -- Provider
@@ -65,6 +66,7 @@ ManageOrders -- Manager
 HandleCall -- Manager
 note right of Manager
   Actions require restaurant-scoped Permission.
+  Release 2 adds payments and waiter assistance.
 end note
 Handoff -- POS
 

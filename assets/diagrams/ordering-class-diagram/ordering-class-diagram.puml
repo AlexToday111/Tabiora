@@ -31,7 +31,7 @@ class MenuItem {
 class PreOrder {
  orderId: Identifier
  readyAt: DateTime
- checkoutDeadline: DateTime
+ checkoutDeadline: DateTime [0..1]
  quotedAmount: Decimal
  currency: String
  status: PreOrderStatus
@@ -42,6 +42,12 @@ class PreOrder {
 class OrderItem {
  quantity: Integer
  unitPrice: Decimal
+}
+class RestaurantBill {
+ billReference: Identifier
+ version: String
+ remainingAmount: Decimal
+ currency: String
 }
 class Payment {
  attemptId: Identifier
@@ -95,6 +101,8 @@ class OrderService <<application service>> #E1F2E7 {
  +createPreOrder(reservationId, readyAt)
  +addItem(orderId, itemId, quantity)
  +quote(orderId)
+ +startCheckout(orderId)
+ +restartCheckout(orderId)
  +confirmUnpaid(orderId): FulfilmentDecision
  +markAwaitingPayment(orderId)
  +acceptPaidOrder(orderId, attemptId): FulfilmentDecision
@@ -105,6 +113,8 @@ class OrderService <<application service>> #E1F2E7 {
 }
 class PaymentService <<application service>> #E1F2E7 {
  +initiatePayment(orderId)
+ +initiateBillPayment(billReference, version, visitEvidence)
+ +applyVerifiedBillSettlement(attemptId)
  +handleProviderResult(event)
  +markUnknown(attemptId)
  +reconcilePayment(attemptId)
@@ -117,14 +127,23 @@ interface PaymentProviderPort <<interface>> #EFE8FA {
  +queryRefundStatus(refundId): ProviderResult
 }
 interface POSIntegration <<interface>> #EFE8FA {
- +deliverConfirmed(reference): DeliveryResult
+ +deliverConfirmed(reference, version): DeliveryResult
+ +getBill(visitReference): RestaurantBill
+ +acknowledgeSettlement(billReference, version, attemptId): DeliveryResult
 }
 Reservation "1" -- "0..1" PreOrder : P-PAY
 Restaurant "1" -- "1" Menu : offers
 Menu "1" -- "0..*" MenuItem
 PreOrder "1" *-- "0..*" OrderItem
 OrderItem "0..*" -- "1" MenuItem
-PreOrder "1" -- "0..*" Payment : attempts
+PreOrder "0..1" -- "0..*" Payment : attempts
+RestaurantBill "0..1" -- "0..*" Payment : attempts
+Reservation "1" -- "0..1" RestaurantBill : POS snapshot
+note right of Payment
+  Exactly one target per attempt: order or bill.
+  A successful prepayment is not bill settlement.
+end note
+PaymentService ..> POSIntegration : read bill / acknowledge settlement
 OrderService ..> PreOrder
 OrderService ..> POSIntegration
 PaymentService ..> Payment

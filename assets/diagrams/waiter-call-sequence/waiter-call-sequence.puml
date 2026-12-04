@@ -56,16 +56,21 @@ else Valid context
   Notifier -> Endpoint : repeat notification with same callId
   Calls --> Customer : request still pending
  end
- opt Manager received call and has HANDLE_WAITER_CALL in restaurant
+ opt Manager attempts acknowledgement
   Manager -> Calls : acknowledge(callId, managerId)
   ||18||
-  alt Call available for acknowledgement
+  alt NOTIFIED and active membership + HANDLE_WAITER_CALL; atomic first acknowledgement
    note over Calls : WaiterCall = ACKNOWLEDGED.
    Calls --> Manager : acknowledgement recorded
    Calls --> Customer : call accepted
    Manager -> Calls : resolve(callId, managerId)
-   note over Calls : WaiterCall = RESOLVED
-   Calls --> Manager : resolution recorded
+   alt Assigned handler with current permission and context
+    note over Calls : WaiterCall = RESOLVED
+    Calls --> Manager : resolution recorded
+    Calls --> Customer : request resolved
+   else Unauthorized or stale action
+    Calls --> Manager : reject; state unchanged
+   end
   else Already handled or permission/context not permitted
    ||18||
    Calls --> Manager : reject state change; show current status

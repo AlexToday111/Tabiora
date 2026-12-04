@@ -19,7 +19,7 @@ Authority --> Booking : preview outcome
 Booking --> Customer : available / table unavailable / INVALID / SOURCE_UNAVAILABLE
 ||20||
 alt Preview available and customer confirms
- Customer -> Booking : createBooking(customerId, tableId, start, end, guestCount)
+ Customer -> Booking : createBooking(requestId, customerId, tableId, start, end, guestCount)
  alt MANUAL mode
   Booking --> Customer : PENDING_CONFIRMATION + request reference
   Manager -> Booking : approve or reject request
@@ -33,18 +33,21 @@ alt Preview available and customer confirms
   note over Booking : submit directly to authority
  end
  opt Automatic or authorized manual approval
- critical One authoritative conflict decision and creation
+ group Atomic operation inside the authoritative system
   Booking -> Authority : createIfAvailable(requestId, customerId, tableId, start, end, guestCount)
   Authority --> Booking : CONFIRMED + reservation / CONFLICT / INVALID / SOURCE_UNAVAILABLE
  end
  ||20||
  alt CONFIRMED
   note over Booking : CONFIRMED; delivery pending.
-  Booking -> POS : deliverConfirmed(reservation reference)
+  Booking -> POS : deliverConfirmed(reservation reference, version)
   alt Restaurant acknowledges
    POS --> Booking : DELIVERED
    Booking -> Booking : recordDelivery(reference, DELIVERED)
-  else Handoff fails or acknowledgement is unknown
+  else Acknowledgement not yet known
+   POS --> Booking : PENDING
+   Booking -> Booking : recordDelivery(reference, PENDING)
+  else Explicit failure or recovery exhausted
    POS --> Booking : FAILED
    Booking -> Booking : recordDelivery(reference, FAILED)
    note over Booking : Reservation remains CONFIRMED.
@@ -76,6 +79,17 @@ opt Late modification request (less than 2 hours)
   Booking --> Customer : applied or original unchanged
  else Rejection or unauthorized
   Booking --> Customer : original unchanged
+ end
+end
+opt Customer requests cancellation before arrival
+ Customer -> Booking : cancelReservation(requestId, reservationId)
+ Booking -> Authority : cancelIfPermitted(requestId, reservationId)
+ Authority --> Booking : confirmed cancellation / rejected / unknown
+ alt Authoritative cancellation verified
+  Booking -> Booking : record CANCELLED; evaluate refund policy separately
+  Booking --> Customer : cancelled
+ else Rejected or unknown
+  Booking --> Customer : rejection or pending reconciliation; no false cancellation
  end
 end
 opt Later lifecycle: confirmed visit reaches its booked end (P-BOOK)

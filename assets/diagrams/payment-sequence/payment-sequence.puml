@@ -20,7 +20,7 @@ Payments -> Order : markAwaitingPayment(orderId)
 alt Order/quote closed, already paid, or unresolved attempt exists
  Order --> Payments : reject initiation
  Payments --> Customer : no new attempt; current status / reconciliation needed
-else Initiation accepted as one logical decision
+else Initiation accepted: register attempt and AWAITING_PAYMENT atomically
  Order --> Payments : AWAITING_PAYMENT + validated amount/currency
  Payments -> Provider : initiate(attemptId, amount, currency)
  ||20||
@@ -50,7 +50,7 @@ else Initiation accepted as one logical decision
   alt Order and reservation remain eligible
    Order --> Payments : PAID
    Order -> POS : deliverConfirmed(order reference)
-   POS --> Order : DELIVERED / FAILED
+   POS --> Order : DELIVERED / PENDING / FAILED
    Order -> Order : recordDelivery(reference, result)
    note over Order : Delivery failure preserves PAID.
    Payments --> Customer : payment succeeded + delivery status
@@ -85,7 +85,8 @@ else Initiation accepted as one logical decision
   Provider -> Payments : handleProviderResult(event)
   Payments -> Provider : verifyResult(event)
   Provider --> Payments : verified outcome / reject
-  note over Payments,Order : Late success on closed order requires review.
+  note over Payments,Order : Apply the same verified-result guards; never regress SUCCEEDED.
+  note over Payments,Order : Resume only missing effects with stable references.
  end
 end
 @enduml

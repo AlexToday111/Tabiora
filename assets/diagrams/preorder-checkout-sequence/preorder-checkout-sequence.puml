@@ -28,18 +28,23 @@ else Valid quote
   alt Accepted
    note over Order : CONFIRMED_UNPAID; no Payment.
    Order -> POS : deliverConfirmed(order reference)
-   POS --> Order : DELIVERED / FAILED
+   POS --> Order : DELIVERED / PENDING / FAILED
    Order -> Order : recordDelivery(reference, result)
    Order --> Customer : CONFIRMED_UNPAID + delivery status
   else Not eligible or not accepted
    Order --> Customer : no confirmed order
   end
- else Customer confirms online payment before deadline (release 2)
-  ||25||
+ else Customer starts online checkout (release 2)
+  Customer -> Order : startCheckout(orderId)
+  Order --> Customer : checkout deadline = start + 30 minutes
+  alt Confirm before deadline
   ref over Customer,Order
   Payment initiation and outcome
   end ref
-  ||30||
+  else No initiation before deadline
+   Order -> Order : expireUnpaid(orderId)
+   note over Order : EXPIRED; release temporary session.
+  end
  else Customer explicitly cancels before initiation
   ||25||
   Customer -> Order : cancelUnpaid(orderId)
@@ -48,10 +53,17 @@ else Valid quote
   ||30||
  else Customer leaves without confirming
   ||25||
-  opt Draft still unpaid at 30-minute checkout deadline if checkout started
-   Order -> Order : expireUnpaid(orderId)
-   note over Order : PreOrder = EXPIRED; Payment absent.
-  end
+  note over Order : DRAFT; no checkout timer before checkout starts.
+ end
+end
+opt Eligible restart after checkout expiry (Q-29)
+ Customer -> Order : restartCheckout(orderId)
+ Order -> Order : revalidate visit, items and attempts
+ alt No unresolved or successful attempt; still eligible
+  Order -> Order : reopen same draft; fresh quote and deadline
+  Order --> Customer : checkout restarted
+ else Ineligible or unresolved attempt
+  Order --> Customer : cannot restart; reconcile or review
  end
 end
 @enduml

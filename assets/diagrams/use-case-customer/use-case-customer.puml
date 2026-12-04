@@ -12,6 +12,7 @@ skinparam ArrowColor #222222
 left to right direction
 
 actor Customer
+actor "Booking Authority" as Authority
 rectangle "Tabiora - Customer App" {
  package "Discovery" {
   usecase "Search restaurants\nFR-001" as Search
@@ -33,5 +34,10 @@ Availability -- Customer
 Book -- Customer
 Search <.. Filter : <<extend>>\n[filters selected]
 Book ..> Conflict : <<include>>
+Conflict -- Authority
+note bottom of Availability
+  Public availability only;
+  booking requires authentication.
+end note
 
 @enduml

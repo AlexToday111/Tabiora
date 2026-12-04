@@ -33,6 +33,8 @@ class RestaurantTable {
 }
 class Reservation {
  reservationId: Identifier
+ authorityReference: Identifier [0..1]
+ creationRequestId: Identifier
  start: DateTime
  end: DateTime
  guestCount: Integer
@@ -67,13 +69,13 @@ enum ChangeRequestStatus <<enumeration>> #FFF0D2 {
 }
 class BookingService <<application service>> #E1F2E7 {
  +checkAvailability(tableId, start, end, guestCount): AvailabilityResult
- +createBooking(customerId, tableId, start, end, guestCount): BookingResult
+ +createBooking(requestId, customerId, tableId, start, end, guestCount): BookingResult
  +confirmBooking(reservationId, managerId): BookingResult
  +rejectBooking(reservationId, managerId)
  +changeReservation(reservationId, proposedChanges): BookingResult
  +approveChange(requestId, managerId): BookingResult
  +rejectChange(requestId, managerId)
- +cancelReservation(reservationId)
+ +cancelReservation(requestId, reservationId): BookingResult
  +expireReservation(reservationId)
  +recordDelivery(reference, result)
 }
@@ -82,9 +84,10 @@ interface BookingAuthority <<interface>> #EFE8FA {
  +createIfAvailable(requestId, customerId, tableId, start, end, guestCount): BookingResult
  +queryResult(requestId): BookingResult
  +changeIfAvailable(requestId, reservationId, proposedChanges): BookingResult
+ +cancelIfPermitted(requestId, reservationId): BookingResult
 }
 interface POSIntegration <<interface>> #EFE8FA {
- +deliverConfirmed(reference): DeliveryResult
+ +deliverConfirmed(reference, version): DeliveryResult
 }
 Customer "1" -- "0..*" Reservation
 Restaurant "1" -- "1" FloorPlan
@@ -100,6 +103,8 @@ BookingService ..> ReservationChangeRequest
 Reservation ..> ReservationStatus
 note right of BookingAuthority
   Both modes commit through the same authority.
+  Unknown create/change/cancel results are reconciled
+  by the same request ID, not re-issued as new writes.
   Pending manual requests do not block capacity.
   Late changes preserve the original booking
   until an authoritative atomic change succeeds.
