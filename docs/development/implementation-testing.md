@@ -2,26 +2,13 @@
 
 **Status: proposed design-stage plan.** Tabiora has no implemented application, application CI/CD pipeline, staging evidence, verified partner contracts or production environment in this repository. A documentation-only workflow compiles and exports UML. This plan describes work and release conditions; it does not claim that the listed tools, tests, targets, or deployments are already in use. It follows the [architecture baseline](../architecture/architecture-baseline.md), [functional requirements](../requirements/functional-requirements.md), [non-functional requirements](../requirements/non-functional-requirements.md), and [open decisions](../requirements/open-questions.md).
 
-
 ## Implementation Plan
 
 ### System Components
 
-These are **logical components**. The [proposed deployment view](../architecture/deployment-operational-view.md) groups the API, core modules, and adapters in one modular backend deployable for a pilot; names such as `PaymentService` do not imply separate microservices. The Payment Provider, Restaurant/POS, and staff notification endpoint remain external.
+The [architecture map and interface catalogue](../architecture/architecture-map.md) define logical ownership and dependencies; the [deployment view](../architecture/deployment-operational-view.md) packages the API, modules and adapters in one backend. The payment provider, Restaurant/POS and staff endpoint are external.
 
-| Component | Responsibility | Dependencies | Implementation note | Evidence before release |
-| --- | --- | --- | --- | --- |
-| Customer App | Search and filter restaurants, show floor plan/menu, book a table, prepare a pre-order, pay, call a waiter, and initiate the separate bill-payment flow | Application API; approved mobile browsers | Show conflict, unknown payment, and delivery states honestly; FR-001–FR-011 | Mobile task results and end-to-end traces |
-| Staff Interface | Show restaurant-scoped reservations, pre-orders, and waiter calls | Application API; staff identity and membership | Single Manager with restaurant-scoped Permission; no cross-restaurant data | Permission and tenant-access tests |
-| Application API and access control | Validate request context and enforce customer/staff scope | Core modules; identity mechanism TBD | Recheck active Manager membership and required Permission on each staff operation; NFR-006 | Unauthorized and cross-restaurant denial traces |
-| Discovery and content module | Query restaurant records, menus, floor plans, filters, and availability preview | Data source/content owner D-10; BookingAuthority for authoritative result | Preview is advisory, not a booking commit; FR-001–FR-004/FR-006 | Search/filter and missing-data cases |
-| Booking module and `BookingAuthority` port | Validate interval/capacity and coordinate atomic create-if-available | POS/designated authority (Q-20); local simulation only unless designated | One confirmed booking for overlapping requests across participating channels; FR-005/NFR-004 | Concurrent and authority-failure cases |
-| Pre-order and payment coordinator | Maintain draft/attempt lifecycle, verify provider outcomes, reconcile `UNKNOWN`, and keep bill payment separate | Payment Provider adapter; booking eligibility; quote source D-05 | Never infer success from initiation or timeout; P-PAY proposed | Timeout, duplicate, late-result, cancellation-race cases |
-| Restaurant handoff adapter | Send confirmed bookings and eligible CONFIRMED_UNPAID or PAID pre-orders; track `PENDING`/`DELIVERED`/`FAILED` separately | Restaurant/POS contract D-02/D-06 | Preserve business reference on recovery; acknowledgement defines `DELIVERED` | Outage, retry, duplicate and acknowledgement cases |
-| Waiter-call module and notifier | Store call state, dispatch to staff endpoint, distinguish receipt from human acknowledgement | Visit-context and routing decisions D-07; staff endpoint | P-CALL proposed; FR-010/FR-014/NFR-002 | Delivery-failure and authorized-acknowledgement cases |
-| Data store and recovery task | Persist Tabiora-owned records, correlation references, and pending recovery work | Proposed PostgreSQL, private network and backup/WAL policy; hosting, retention and restore evidence open | Store local pending requests and external references; transactional outbox; confirmed writes belong to authority | Migration, restore and reconciliation rehearsal |
-
-Optional profile, recommendation, and occupancy capabilities retain their FR-015–FR-026 priorities; they do not block the initial Must Have workflows unless the release scope changes under D-01.
+Implementation evidence is grouped by component: Customer App and Staff Interface — mobile journeys and scoped access; API/Discovery — denial and missing-data tests; Booking — contention and authority failure; Order/Payment/Refund — quote, timeout, duplicate and late-result cases; POSIntegration — acknowledgement and replay; Call/Notifier — delivery and authorized handling; PostgreSQL/recovery — migration, restore and reconciliation. The detailed cases below specify acceptance. FR-015–FR-026 do not block R1 unless selected under D-01.
 
 ### Implementation sequence and candidate tools
 
@@ -49,49 +36,21 @@ This is the **repeatable per-change process** proposed for both ordinary changes
 
 ### Production Deployment Plan
 
-This is the **first real-user release after a milestone**, separate from the repeated workflow. No hosting provider or date is selected.
+Before a first real-user rollout, establish the pilot scope and [deployment topology](../architecture/deployment-operational-view.md), confirm D-02/D-04–D-06 contracts and support contacts, provision signed sandbox/production credentials and verify callback authenticity, idempotency, acknowledgement and TLS. Disable unverified integrations.
 
-| Release concern | Required decision or action before launch |
-| --- | --- |
-| Target and topology | Name the pilot restaurants, region, target environment, network boundaries, browser-facing tier, one backend deployable, data store, and recovery-task placement. Confirm whether booking authority is local or Restaurant/POS (D-01/D-02). |
-| Partner readiness | Confirm Payment Provider and Restaurant/POS contracts, signed sandbox/production credentials, callback authenticity, idempotency/acknowledgement semantics, test references, and a support contact (D-02/D-04–D-06). Disable an integration whose contract is not verified. |
-| Configuration and secrets | Keep production credentials outside source/images, provide runtime access only to needed components, verify encrypted customer/staff/partner transport, and document rotation and restaurant-specific configuration (NFR-005). |
-| Data and migration | Inventory Tabiora-owned records and external references; take a verified backup; rehearse schema migration and restore with representative staging data; choose compatibility window, rollback versus forward repair and retention; evaluate proposed RPO 15 minutes and RTO 2 hours. |
-| Rollout and ownership | Assign product approver, technical release owner, tester, on-call/restaurant escalation route, release window and go/no-go record. Start with a limited pilot and explicitly decide expansion after observed checks. |
-| Verification after switch | Exercise one search, booking, pre-order payment, restaurant handoff, waiter call, and separate bill-payment flow where enabled. Check correct records, external acknowledgement, truthful visible status, logs and alerting. Never use a real charge as an unapproved smoke test. |
-| Incident response | Stop affected capability if double booking, false payment success, duplicate charge, unauthorized access, or lost confirmed handoff appears. Preserve references, reconcile external outcomes, restore/repair local state, notify owners, and record restart approval. |
+Inventory local/external records; rehearse migration and restore, agree retention and compatibility window, and select rollback or forward repair (proposed RPO 15 min/RTO 2 h). Assign release approval, technical owner, tester, on-call/escalation route and go/no-go record; no provider/date is selected. Begin with a limited pilot and decide expansion after evidence.
 
-The [Deployment & Operational View](../architecture/deployment-operational-view.md) holds the proposed modular-monolith topology and recovery invariants. Provider, POS, backup, staffing, and availability details need architectural and stakeholder review before a production release.
+After switching, exercise enabled discovery, booking, pre-order/payment, handoff, waiter call and bill flows; inspect state, acknowledgements, logs and alerts. Never perform an unapproved real charge as a smoke test. On integrity failure, pause affected capability, reconcile stable references and obtain restart approval. See [operational recovery](../architecture/deployment-operational-view.md#release-recovery-and-rollback).
 
 ## Test Plan
 
 ### Testing Policies — proposed
 
-| Policy | Required evidence |
-| --- | --- |
-| Change coverage | Every behavior change links to a requirement/use case and adds or updates a normal, boundary, or failure case. Booking, payment, handoff, waiter notification, and authorization changes include the corresponding invariant regression. |
-| Merge gate | Peer review, reproducible build, static checks, relevant unit/module and integration/contract tests, and the coverage policy below pass. A test skipped because an adapter is unavailable is recorded as unverified, not passed. |
-| Staging gate | Run end-to-end journeys and fault injection against the release artifact. Simulators verify Tabiora behavior only; they do not establish live provider/POS compatibility. Use partner sandbox or contract evidence for any enabled production integration. |
-| Release gate | Do not promote when a critical invariant case fails, an agreed coverage gate fails, a security check fails, or a required partner contract is unverified. Product and technical owners record exceptions with scope, reason, risk, compensating check, owner and expiry; no exception may waive false payment success, double booking, duplicate charge, or cross-restaurant access. |
-| Test data and evidence | Use isolated restaurants, tables, memberships, time intervals and synthetic provider references. Reset state between tests. Record artifact revision, environment, mock/partner mode, input, observed output, persisted state, external effect, and result. Redact personal/payment data (NFR-008). |
-
-The test-case template is: **Test ID; Input/preconditions; Expected observable result; Mock/test data; Related FR/NFR; Component.** Each test is executable only after the listed open business decisions and contracts have been fixed for that release. Proposed lifecycle names below refer to P-BOOK/P-PAY/P-CALL/P-INTEGRATION.
-
-| Check before promotion | Candidate tool and concrete use |
-| --- | --- |
-| Unit/module and branch checks | JUnit/Mockito plus JaCoCo if Java/Spring Boot is selected; exercise booking validation, payment-state guards, handoff deduplication and restaurant-scoped authorization. Other stacks require equivalent tools. |
-| Adapter/contract integration | Spring Boot Test if Java is selected, or an equivalent integration runner; validate provider callbacks/query, POS acknowledgement, database migration and staff endpoint receipt against a sandbox or recorded contract. Mocks remain separately labelled. |
-| API and browser journeys | Bruno/Postman collections for outcomes and state inspection; Playwright for customer/staff paths, mobile viewport, conflicts and error messages. |
-| Performance and reliability | JMeter or an equivalent load runner with saved workload/data/network settings; fault injection for provider timeout, authority failure, POS outage and notification failure. |
-| Non-execution review | Peer walkthrough of state changes, requirement/UML consistency, secrets and logs; static analyzer selected with the implementation stack. |
-
-The original black-box capacity example is retained as an **illustrative P-BOOK equivalence partition** for a table that seats four. It is a proposed validation rule, not an approved restaurant policy.
-
-| Equivalence class | Input / precondition | Expected observable result |
-| --- | --- | --- |
-| Invalid lower boundary | Guest count `0`, capacity `4` | Return `INVALID` for guest count; create no reservation or restaurant handoff. |
-| Valid range | Guest count `1` through `4`, table and interval otherwise available | In automatic mode return `CONFIRMED` after authoritative commit; in manual mode show pending until approved and committed. Track handoff separately. |
-| Invalid upper boundary | Guest count `5`, capacity `4` | Return `INVALID` for capacity; create no reservation or restaurant handoff. |
+- **Change/merge:** Link changed behavior to FR/NFR/UC and a normal, boundary or failure case; peer review, reproducible build, static/unit/module/contract tests and coverage must pass. Skips are unverified, not passed.
+- **Staging/release:** Run affected end-to-end and fault-injection cases on the release artifact. Mocks are not partner compatibility evidence. Block on failed critical invariant, agreed coverage/security gate or required unverified contract. Product/technical owners record exceptions with scope, rationale, risk, compensating check, owner and expiry; never waive double booking, false payment success, duplicate charge or cross-restaurant access.
+- **Evidence:** Use isolated synthetic restaurants, intervals, grants and provider references, reset between tests, record revision/environment/mock or partner mode, input, observable result, persisted state and external effect; redact personal/payment data. Test IDs, inputs, expected outcome, fixture, FR/NFR and component are the case template. Open decisions must be settled for the affected release.
+- **Tools (candidates):** JUnit/Mockito/JaCoCo for Java module/branch checks; Spring Boot Test for DB and adapter contracts; Bruno/Postman for API; Playwright for browser/mobile; JMeter for workload and fault injection; static analysis and peer review of model consistency/secrets/logs. Use equivalents for another stack.
+- **Illustrative capacity partition (P-BOOK):** For a four-seat table, counts 0 and 5 return INVALID without reservation/handoff; 1–4 are eligible if available. Automatic mode confirms only after authority commit; manual mode stays pending until approval/commit. This is a proposed validation rule, not approved restaurant policy.
 
 ### Black-box functional and failure cases
 
@@ -125,18 +84,7 @@ Path coverage means the following **finite critical alternatives**, checked by n
 
 ### Non-functional verification and acceptance
 
-| Requirement | Measurement boundary and workload | Acceptance status |
-| --- | --- | --- |
-| NFR-001 booking latency | From valid request receipt to customer-visible result or explicit pending, including authority time; final approval latency separate. | Q-39 ≤5 s under normal conditions; percentile/test profile pending. |
-| NFR-002 waiter-call delivery | Stored call creation to permitted Manager endpoint receipt; dispatch/receipt/human acknowledgement separately. | Q-42 ≤3 s under normal conditions; retry/offline profile pending. |
-| NFR-003 availability | Monthly booking/payment probes; report calendar availability and planned-maintenance-excluded availability separately; UNKNOWN not success. | Q-43 ≥99.5% excluding announced planned maintenance; Q-44 preferred 02:00–05:00, 48 h notice. |
-| NFR-004 no double booking | Concurrent same-table overlapping writes, including each participating channel and a failed authority result; inspect the authoritative record. | Zero pairs of overlapping `CONFIRMED` bookings; cross-channel scope depends on D-02. |
-| NFR-005/NFR-006 security | Check encrypted customer/staff/partner paths and deny unauthenticated or cross-restaurant management requests without state change. | No sensitive plaintext transport, no unauthorized data exposure or mutation; exact protocol/identity details **TBD**. |
-| NFR-007 mobile | Run selected release journeys on Android/iOS modern mobile browsers; latest two major Chrome/Safari/Firefox/Edge. | Q-45 browser scope recorded; exact device/viewport and usability checks pending. |
-| NFR-008 auditability | Trace booking, payment, handoff and denial by redacted correlation reference; inspect logs for secrets/card data. | Required events present and attributable; no raw card data or credentials in logs; retention **TBD**. |
-| NFR-009/NFR-010 search/menu time | Measure customer-visible search results and usable essential menu independently from media completion. | Q-40 search ≤5 s; Q-41 essential menu ≤3 s under normal network conditions; exact test profile pending. |
-
-Keep the approved result, actual observed value, test environment, dataset, workload, artifact revision, and sign-off together. The [NFR verification rules](../requirements/non-functional-requirements.md#verification-conditions) define the detailed measurement questions. Recorded numerical targets apply; exact measurement conditions, partner contracts and actual evidence are still required before acceptance.
+Use the [NFR measurement catalogue](../requirements/Quality%20Attributes.md#2-per-nfr-measurement-definitions) and [verification conditions](../requirements/non-functional-requirements.md#verification-conditions) for each target, boundary, workload and outcome definition. TC-NFR-01–05 below cover latency, availability, transport/logging, mobile journeys and tenant onboarding; TC-BOOK-01–07 and TC-AUTH-01–02 cover booking integrity and access. Compare results with approved targets; keep the observed value, environment, dataset, workload, revision and sign-off. Partner contracts and exact measurement conditions remain prerequisites.
 
 ### Additional acceptance scenarios from Google Docs §6.9 and consolidated decisions
 

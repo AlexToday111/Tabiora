@@ -18,13 +18,7 @@ The prototype tasks focus on the clarity of customer and staff flows. The [Imple
 
 ## Example Sprint Goals
 
-| Candidate Sprint | Goal | Reviewable result and acceptance examples |
-| --- | --- | --- |
-| Booking | Validate table selection and conflict handling | Clickable prototype, UC-02 walkthrough, and concurrent-request test design. Given one table/interval and two requests, at most one succeeds; the other receives a conflict (FR-005, NFR-004). |
-| Pre-order and payment | Validate honest payment status and restaurant delivery | UC-03 prototype with provider/POS simulations. An unanswered provider request stays UNKNOWN; a duplicate success does not create a second payment or order; delivery failure does not erase payment success. |
-| Restaurant service | Validate one Manager type with service-only, booking-only and combined grants | UC-04/UC-05 prototype and permission cases. An unrelated restaurant's staff cannot access its requests; an acknowledgement is distinguishable from resolution. Proposed permissions must be approved before becoming release acceptance criteria. |
-
-Quantitative acceptance depends on agreed workloads and targets (D-08).
+Booking: UC-02 prototype and concurrency case (FR-005/NFR-004). Checkout: UC-03 with timeout, duplicate success and independent POS delivery. Staff: UC-04/05 with service-only, booking-only and combined grants plus foreign-restaurant denial. Use the prototype tasks above; quantitative acceptance depends on D-08 and approved permissions.
 
 ## One Sprint and prototype cycle
 

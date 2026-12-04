@@ -2,14 +2,7 @@
 
 ## 1. ASR selection criteria
 
-A requirement is treated as architecturally significant when at least one of the following holds:
-
-1. It is an **approved invariant** that constrains system structure (e.g. NFR-004 no double booking, NFR-006 no cross-restaurant access).
-2. It introduces an **external dependency** whose failure changes the customer or restaurant outcome (booking authority, payment provider, POS, staff endpoint).
-3. Its failure mode has **High impact** in the Risk Register (double charge, double booking, cross-restaurant exposure, extended booking/payment outage).
-4. It drives a **cross-cutting quality attribute** that cannot be retrofitted cheaply (performance, availability, observability, multi-restaurant isolation).
-
-The selected ASR set below covers the six areas requested: concurrent booking, payment consistency, restaurant isolation, external integration/recovery, performance, and availability. Waiter-call delivery is included as a sub-case of external integration/recovery because its failure mode is High impact and it uses the same delivery-status pattern.
+Select requirements that impose a structural invariant (NFR-004/006), depend on external systems, have High-impact failure modes, or drive cross-cutting qualities such as performance, availability, observability and tenant isolation. The eight ASRs cover concurrent booking, payment, isolation, external integration/recovery (including waiter calls), performance and availability.
 
 ## 2. Use case catalogue (canonical crosswalk)
 
@@ -57,20 +50,8 @@ Columns follow the requested chain: Business goal → Requirement(s) → Use Cas
 
 ## 5. Notes on status, ownership, and monitoring
 
-- **Recorded vs proposed vs verified.** Q-answers record stakeholder targets; design choices select mechanisms; implementation and partner test evidence remain pending. No test is marked passed.
-- **Test cases are references, not new requirements.** IDs point to the [Implementation and Testing Plan](../development/implementation-testing.md), consolidated from Google Docs §6.9. New regression IDs cover the selected project decisions.
-- **Proposed evaluation targets** (if used in any appendix) must be labelled “Proposed evaluation target — not approved” and must not appear in stakeholder commitments or as accepted NFRs.
-- **Risks** retain RISK-001–RISK-010 and the proposed RISK-011 from the Google Docs maintenance plan; residual risk is not reduced merely because a policy is recorded. Mitigation must be implemented and observed.
-- **Full requirement registry** remains authoritative: FR-001–FR-027 in `functional-requirements.md`; NFR-001–NFR-012 and verification methods in `non-functional-requirements.md`; AC-001–AC-006 in `architectural-constraints.md`; D-01–D-13 and Q-01–Q-48 in `open-questions.md`. This matrix adds traceability and ASR rationale; it does not change any priority or scope.
+The [canonical catalogue](Requirements.md), [decision register](open-questions.md) and [test plan](../development/implementation-testing.md) own requirements, proposals and planned cases. No implementation or partner test is passed by this matrix. Unapproved numerical benchmarks must be labelled as proposals. Residual risk changes only after implemented mitigation and observed detection; see the [risk register](Risk%20Register.md).
 
 ## 6. Coverage check
 
-| Required ASR area | Covered by |
-| --- | --- |
-| Concurrent booking / double booking | ASR-01 (NFR-004, FR-005, AC-005, D-02, ADR-001, RISK-001) |
-| Payment consistency | ASR-02 (FR-008, FR-011, NFR-008, AC-002, D-04, ADR-002, RISK-002) |
-| Restaurant isolation | ASR-03 (NFR-006, AC-004, P-STAFF, D-11, RISK-004) |
-| External integration / recovery | ASR-04 (FR-009, AC-001/AC-005/AC-006, D-06, P-INTEGRATION, RISK-003); ASR-07 (waiter-call delivery, D-07, P-CALL, RISK-009) |
-| Performance | ASR-05 (NFR-001/002/009/010, D-08, RISK-005) |
-| Availability | ASR-06 (NFR-003, D-08, RISK-005) |
-| Multi-restaurant architecture (supporting isolation and expansion) | ASR-08 (AC-004, NFR-011, D-01/D-02, RISK-004/RISK-007) |
+ASR-01 covers concurrent booking, ASR-02 payments, ASR-03 isolation, ASR-04/07 integration and recovery, ASR-05 performance, ASR-06 availability and ASR-08 onboarding. The matrix above carries each requirement, decision, test and risk link.

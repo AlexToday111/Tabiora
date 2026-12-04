@@ -27,16 +27,11 @@ Separate staging and release configuration and credentials. Supply secrets at ru
 
 ## Operational signals
 
-Use redacted correlation references (NFR-008). Track booking conflicts separately from authority errors, age of `UNKNOWN` payments, handoff backlog and acknowledgement age, failed or unacknowledged waiter calls, latency, and access denials. Validate that each signal supports investigation. Recorded Q-39–Q-43 targets: 5 s booking result/pending, 3 s waiter delivery, 5 s search, 3 s essential menu, 99.5% monthly availability excluding announced maintenance. Use proposed alert thresholds below separately from stakeholder targets. See [NFR-003 measurement rules](../requirements/non-functional-requirements.md#availability-operating-hours-versus-measured-service).
+Track latency, booking conflicts vs authority failures, UNKNOWN age, handoff backlog/acknowledgement age, failed/unacknowledged calls and access denials using redacted NFR-008 references. Compare measured outcomes with [recorded NFR targets](../requirements/non-functional-requirements.md#recorded-targets-and-remaining-parameters); internal alert thresholds below are proposals, not SLAs.
 
 ## Staging release gates
 
-| Gate | Required evidence before the affected release capability |
-| --- | --- |
-| Booking contract | Parallel same-table overlapping writes preserve NFR-004. Include each participating channel where supported and inject authority failure. [ADR-001](adr/adr-001-authoritative-booking.md) |
-| Payments and handoff | Inject provider timeout, missing, duplicate and out-of-order callbacks, and interruption between payment recording and handoff. Inject POS delay or outage, replay with the same reference, and verify separate acknowledgement and financial outcomes. [ADR-002](adr/adr-002-verified-payment-and-restaurant-handoff.md) |
-| Staff access and service | Verify receipt, human acknowledgement, and resolution as separate events. Inject notification failure and attempt an operation from an unrelated restaurant. Check explicit Permission and tenant scope, anonymous availability vs reservation detail, and manager-first delivery. [Waiter-call sequence](sequence-diagram.md#waiter-call) |
-| Release and recovery | Rehearse migration, application rollback or forward repair, backup restoration, and reconciliation with a provider/POS test environment. Verify rollback preserves external outcomes and resumes pending work without duplicate effects. Label mock partner results and keep them distinguishable from partner contract evidence. [Lab 11 Deployment Plan](https://docs.google.com/document/d/1gAjeuIPnpEcRBJWDaxl3SR3BVotQMmHfQbZ6uFF3aG0/edit?tab=t.r75t8oa0l1gw) |
+The [test plan](../development/implementation-testing.md) owns release evidence: TC-BOOK/CONTRACT for all-channel atomicity; TC-PAY/REFUND/POS for timeout, late/duplicate effects and acknowledgement; TC-AUTH/CALL for isolation and receipt versus acknowledgement; TC-NFR/REC for workload, transport, migration/rollback and restoration. Real integrations require partner sandbox evidence distinct from mocks. Reconcile external actions before resuming dispatch. [Lab 11 Deployment Plan](https://docs.google.com/document/d/1gAjeuIPnpEcRBJWDaxl3SR3BVotQMmHfQbZ6uFF3aG0/edit?tab=t.r75t8oa0l1gw).
 
 ## Retained operational proposals from Google Docs §6.8
 
