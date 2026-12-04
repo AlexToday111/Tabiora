@@ -1,18 +1,18 @@
 # Architecture and UML
 
-**Proposed design.**
+**Proposed design.** Architecture narrative and ADRs consolidate Zakhar's recorded answers and the Google Docs technical proposals. Existing diagram assets and verification registers still need synchronization; see [source precedence](architecture-baseline.md#consolidation-sources-and-precedence).
 
 ## Reading order
 
-Start with the [Architecture Baseline v1.0](architecture-baseline.md) and [Architecture Map](architecture-map.md), then follow the decisions and UML views below. The [constraints](../requirements/architectural-constraints.md) explain integration boundaries. Open choices are in the [decision register](../requirements/open-questions.md).
+Start with the [Architecture Baseline v1.1](architecture-baseline.md) and [Architecture Map](architecture-map.md), then follow the decisions and UML views below. The [constraints](../requirements/architectural-constraints.md) explain integration boundaries. Open choices are in the [decision register](../requirements/open-questions.md).
 
 ## Architecture decisions and operations
 
 | Document | Status and focus |
 | --- | --- |
-| [ADR-001 Single Authoritative Booking Mechanism](adr/adr-001-authoritative-booking.md) | Proposed atomic booking contract and competing-channel verification |
-| [ADR-002 Verified Payment and Recoverable Restaurant Handoff](adr/adr-002-verified-payment-and-restaurant-handoff.md) | Proposed verified payment, eligibility, and acknowledged handoff |
-| [Deployment & Operational View](deployment-operational-view.md) | Proposed physical boundaries, recovery, observability, and release gates |
+| [ADR-001 Single Authoritative Booking Mechanism](adr/adr-001-authoritative-booking.md) | Selected POS/designated authority and per-restaurant confirmation mode; atomic contract/verification pending |
+| [ADR-002 Verified Payment and Recoverable Restaurant Handoff](adr/adr-002-verified-payment-and-restaurant-handoff.md) | Selected separate Refund, verified payment, eligibility and acknowledged handoff; provider contracts pending |
+| [Deployment & Operational View](deployment-operational-view.md) | Google Docs technical proposals retained: Spring Boot/PostgreSQL, outbox, recovery, observability and release gates |
 
 ## Diagram index
 
