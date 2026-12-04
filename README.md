@@ -14,7 +14,7 @@ The pilot proposes one modular backend for the Customer App and Staff Interface.
 
 ## Documentation
 
-[Final Software Architecture Document](https://docs.google.com/document/d/1uYLRcOJxa0YR9Lsh4C2f--5P2zQ14fUCAJ1MeqVXjpA/edit) · [Elicitation answers](docs/requirements/Requirements%20Elicitation.md) · [Canonical requirements catalogue](docs/requirements/Requirements.md) · [Quality scenarios](docs/requirements/Quality%20Attributes.md) · [Requirement-level traceability](docs/requirements/requirement-traceability.md) · [Project description and mock records](docs/requirements/project-evidence.md) · [Delivery and maintenance](docs/development/delivery-and-maintenance.md) · [Consistency audit](docs/audit/consistency-audit.md) · [Professor’s criterion-by-criterion assessment](docs/audit/professor-compliance.md).
+[Final Software Architecture Document](https://docs.google.com/document/d/1uYLRcOJxa0YR9Lsh4C2f--5P2zQ14fUCAJ1MeqVXjpA/edit) · [Elicitation answers](docs/requirements/Requirements%20Elicitation.md) · [Canonical requirements catalogue](docs/requirements/Requirements.md) · [Quality scenarios](docs/requirements/Quality%20Attributes.md) · [Requirement-level traceability](docs/requirements/requirement-traceability.md) · [Project description and mock records](docs/requirements/project-evidence.md) · [Delivery and maintenance](docs/development/delivery-and-maintenance.md).
 
 | Section | Start here |
 | --- | --- |
@@ -32,21 +32,7 @@ The pilot proposes one modular backend for the Customer App and Staff Interface.
 
 ## Laboratory materials
 
-The [coursework in Google Docs](https://docs.google.com/document/d/1uYLRcOJxa0YR9Lsh4C2f--5P2zQ14fUCAJ1MeqVXjpA/edit) is indexed below by its repository counterpart.
-
-| Source section | Repository location |
-| --- | --- |
-| Topic | [Project overview](docs/overview.md) |
-| Lab 2 — stakeholder questions | [Decision register](docs/requirements/open-questions.md) |
-| Lab 3 — requirements and constraints | [Functional](docs/requirements/functional-requirements.md), [non-functional](docs/requirements/non-functional-requirements.md), and [architectural](docs/requirements/architectural-constraints.md) requirements |
-| Lab 4 — use-case diagram | [Overview and Customer and Manager views](docs/requirements/use-cases.md) |
-| Lab 5 — lifecycle and methodology | [Development approach](docs/development/methodology.md) |
-| Lab 6 — class diagram | [Domain overview and focused class models](docs/architecture/class-diagram.md) |
-| Lab 7 — sequence diagram | [Reservation, pre-order/checkout exit, prepayment, separate bill payment and waiter-call scenarios](docs/architecture/sequence-diagram.md) |
-| Lab 8 — state diagrams | [PreOrder, Payment, WaiterCall and Refund](assets/diagrams/README.md#state-diagrams) |
-| Lab 9 — architecture decisions | [ADR-001 and ADR-002](docs/architecture/README.md#architecture-decisions-and-operations) |
-| Lab 10 — system architecture and design | [Architecture Map](docs/architecture/architecture-map.md) |
-| Lab 11 — implementation and testing | [Deployment & Operational View](docs/architecture/deployment-operational-view.md) and planned architecture verification |
+The [final report](https://docs.google.com/document/d/1uYLRcOJxa0YR9Lsh4C2f--5P2zQ14fUCAJ1MeqVXjpA/edit) consolidates the coursework. The table above indexes the requirements, methodology, architectural decisions and verification plan; the [architecture index](docs/architecture/README.md#diagram-index) and [diagram source guide](assets/diagrams/README.md) cover the UML lab artifacts.
 
 ## Repository structure
 

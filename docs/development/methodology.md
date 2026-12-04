@@ -4,17 +4,7 @@
 
 ## Why this approach fits Tabiora
 
-A small university team can test floor-plan selection, checkout, and waiter calls with representative users inside short Sprints. Rapid Prototyping lets the team review booking authority, payment recovery, and staff permissions before committing integration effort.
-
-| Selection factor | Tabiora-specific reason | Process consequence |
-| --- | --- | --- |
-| Product type | Customers and Managers use different flows; floor-plan booking and checkout have visible failure paths. | Review customer and permission-specific Manager flows in the same Sprint. |
-| Project scale | The first release is a proposed restaurant pilot; restaurant count, traffic, and geography remain open under D-01/D-08. | Deliver a small, reviewable increment and revise scope after evidence rather than assuming a large deployment. |
-| Team size | Four developers share implementation and testing; Ernest combines Product Owner and Scrum Master accountabilities. | Use one backlog and short coordination meetings, with an explicit owner for ordering work. |
-| Team competence | Third-year students can validate unfamiliar payment, POS, and concurrency behavior before committing to integration details. | Put uncertain flows into prototype tasks and pair them with failure-focused test design. |
-| Business factors | Restaurant rules, partner contracts, and stakeholder availability are not yet fixed; the team also works within a university schedule. | Time-box refinement, record D-IDs, and seek stakeholder decisions at Review before treating rules as accepted. |
-| Required artifacts | The final architecture work needs traceable requirements, use cases, diagrams, decisions, test cases, and mock process records. | Link backlog items and review evidence to FR/NFR/UC and D-IDs; retain the same records across Sprints. |
-| Technological factors | POS or a designated reservation system is authoritative; a local simulation is not partner evidence; payment and notification outcomes can arrive late or fail. | Prototype user-facing states first, then implement adapters and recovery paths as testable increments. |
+Four developers and uncertain POS/payment contracts favor short feedback cycles and one backlog. Prototype customer and permission-specific Manager journeys before integration; record unresolved decisions, representative tasks and failure cases. Keep FR/NFR/UC/D references, test evidence and models together. Local simulations do not prove partner guarantees. The recorded pilot is small; revise estimates using evidence rather than assuming a larger rollout.
 
 ## Planned prototype validation
 
@@ -53,7 +43,7 @@ Use one Product Backlog and one Sprint Goal and Sprint Backlog per proposed two-
 
 Use a short Daily Scrum to coordinate. End the Sprint with a reviewable artifact, acceptance evidence, updated requirements and decisions, and a revised backlog.
 
-The requirements meeting is a time-boxed part of refinement, not a separate development process. The Sprint Review is the single point where prototype observations feed the same Product Backlog. A prototype result does not by itself approve a business rule: the relevant stakeholder must confirm it, or the D-ID remains open. Only ready, scoped items are selected for the next implementation increment.
+Refinement and prototype review feed the same backlog. A prototype does not approve a business rule; unresolved D-IDs stay open until the relevant decision is confirmed.
 
 ## Mock / Simulated Process Records
 

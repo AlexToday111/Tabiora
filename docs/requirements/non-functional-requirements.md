@@ -20,14 +20,15 @@ Recorded MoSCoW priorities apply to the requirements below.
 
 ## Recorded targets and remaining parameters
 
-| Requirement | Value to be agreed |
+| ID | Recorded target |
 | --- | --- |
-| NFR-001 | At most 5 seconds to result or explicit pending status under normal operating conditions (Q-39). |
-| NFR-002 | At most 3 seconds to responsible staff receipt under normal operating conditions (Q-42). |
-| NFR-009 | At most 5 seconds to displayed search results under normal network conditions (Q-40). |
-| NFR-010 | At most 3 seconds to usable essential menu content under normal network conditions (Q-41). |
+| NFR-001 | Booking result/pending ≤5 s (Q-39) |
+| NFR-002 | Manager endpoint receipt ≤3 s (Q-42) |
+| NFR-003 | ≥99.5% monthly availability excluding announced maintenance (Q-43) |
+| NFR-009 | Displayed search ≤5 s (Q-40) |
+| NFR-010 | Usable essential menu ≤3 s (Q-41) |
 
-NFR-003: At least 99.5% monthly availability excluding announced planned maintenance (Q-43); 24/7 otherwise. Prefer maintenance 02:00–05:00 local time, at least 48 hours' advance notice to restaurants; minimize weekends, holidays and peak periods (Q-44). NFR-007: Android and iOS, modern mobile browsers; latest two major versions of Chrome, Safari, Firefox and Edge (Q-45a/b). Exact device versions and environment TBD. See the [open questions](open-questions.md).
+Q-44 prefers maintenance 02:00–05:00 local time with ≥48 h notice; avoid weekends, holidays and peaks. Q-45 specifies Android/iOS and the latest two major Chrome/Safari/Firefox/Edge versions. Exact operating conditions, percentile and device matrix remain open.
 
 ## Verification conditions
 
@@ -50,39 +51,20 @@ Planned verification. Open parameters require agreement before acceptance.
 
 ## Proposed reliability checks
 
-These failure-injection checks cover P-BOOK, P-PAY, P-CALL, and P-INTEGRATION.
-
-- Inject authoritative booking-source failure: return `SOURCE_UNAVAILABLE` when no authoritative result can be obtained. Require authoritative evidence before reporting booking success.
-- Inject a payment timeout and duplicate/out-of-order results: retain UNKNOWN until verified reconciliation, apply success once, and never regress SUCCEEDED.
-- Inject restaurant delivery failure after booking/payment success: preserve domain status and expose a separate failed delivery for staff follow-up.
-- Inject staff endpoint failure: retain the waiter call with DELIVERY_FAILED; a customer-facing acceptance message must not claim a waiter has received it.
-- Verify retry/reconciliation operations are bounded by a policy once one is agreed; timeout, retry, retention, and recovery-time values remain TBD.
-
-Record environment, dataset, workload, concurrency, network, observation window, failures, and design revision. Use results to characterize behavior against recorded targets once D-08 defines measurement conditions.
+Exercise authority failure, payment timeout/duplicate results, failed restaurant handoff and failed staff endpoint receipt. Preserve business outcomes, reconcile stable references and expose unresolved states without claiming success. See [planned fault-injection and recovery cases](../development/implementation-testing.md). Record environment, data, workload, concurrency, network, observation window and revision.
 
 ## Availability: operating hours versus measured service
 
-NFR-003 defines a 24/7 operating window with scheduled maintenance. Report calendar availability and, separately, availability excluding approved maintenance. Record the denominator, exclusions, probe interval, and partial or provider outages. Unexpected outages remain failures. A valid booking conflict counts as a correct response. An unreachable authority is a service failure, and payment `UNKNOWN` remains a pending financial outcome. Q-43 sets 99.5% monthly availability excluding announced planned maintenance; Q-44 defines preferred window and notice. Maximum maintenance allowance and measurement details remain open.
+Report calendar availability and maintenance-adjusted availability with denominator, exclusions and probe interval. Unexpected/provider outages count against the affected journey. Valid booking conflicts are correct outcomes; an unreachable authority or UNKNOWN payment is not successful service. See [measurement definitions](Quality%20Attributes.md#23-nfr-003--booking-and-payment-availability).
 
 ## Mobile compatibility criteria
 
-Agree the device, OS, browser, viewport, accessibility, and network matrix under D-08. Record exact versions and run touch-based discovery, table selection, menu, booking, checkout including cancellation and abandonment, waiter call, and bill payment. Check for clipped controls and readable error messages.
+Agree exact device, OS, browser, viewport, accessibility and network profiles (D-08). Run touch-based discovery, table selection, booking, checkout/exit, waiter call and bill payment; check for clipped controls and readable errors.
 
 ## Quality attributes in Tabiora
 
-| Attribute | Tabiora-specific meaning | Verification evidence |
-| --- | --- | --- |
-| Performance | Response and notification times at the boundaries defined above, under an explicit workload | Outcome-aware latency distributions; recorded 5s/3s targets; percentile and normal test conditions TBD |
-| Reliability | No conflicting confirmed booking, truthful payment outcomes, recoverable handoff, and bounded abandoned checkout lifecycle | Concurrency, timeout, late-result, cancellation-race, and failure-injection scenarios under P-BOOK/P-PAY |
-| Security | Authorized restaurant-scoped operations and sensitive data protected in transit | Permission-set and cross-restaurant denial tests; encrypted-path checks |
-| Observability | Trace a reservation, order, attempt, call, and restaurant handoff through relevant state changes | NFR-008 correlation records, failed-delivery/UNKNOWN/REVIEW_REQUIRED visibility; retention/alert thresholds TBD |
-| Testability | Reproduce source outages, conflicts, duplicate/late events, expiry, and different staff assignments without real charges | Controlled prototype/provider/POS simulations; production integration evidence remains separate |
-| Scalability | Add separate restaurants and evaluate increasing customers, sessions, request rates, and integration variation | Load/isolated-access tests based on a declared workload, not a generic medium-scale label |
+The [quality attribute catalogue](Quality%20Attributes.md) defines outcome-aware performance, reliability, security, observability, testability and scalability measures. The verification plan maps these to test cases; no results are claimed.
 
 ## Illustrative workload and lifecycle tests
 
-Use [P-SCALE](../overview.md#target-businesses-and-planning-scale) for synthetic accounts and tables, concurrent sessions, daily mix, and one-minute bursts. Record traffic distribution and test same-table contention independently. Search, menu, call and payment request rates and exact test conditions remain open in D-08; recorded latency and availability targets apply.
-
-Additionally test: cancel before any payment attempt; leave a draft until its finite proposed expiry; close the app after initiation; expire/cancel the visit before a late verified success; and recover unfinished effects without rebooking or duplicate fulfilment. An expired/cancelled order receiving payment success must enter REVIEW_REQUIRED rather than disappearing or being fulfilled automatically.
-
-Test Manager with service-call permissions only, reservation-management permissions only, both, and different grants in another restaurant. No Permission assignment crosses restaurant boundaries. Also test a manager with/without each sensitive permission, duplicate/unknown refunds against refundable balance, and concurrent manual approvals against the same authoritative table.
+Use [P-SCALE](../overview.md#target-businesses-and-planning-scale) for test data, session counts, daily mix and synthetic bursts. Exercise same-table contention independently. Test cancellation before payment, checkout expiry, late verified success, duplicate effects, cross-restaurant grants and competing refunds/approvals. See the [test plan](../development/implementation-testing.md) for cases and expected outcomes.

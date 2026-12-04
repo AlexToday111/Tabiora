@@ -1,6 +1,6 @@
 # Architecture and UML
 
-**Proposed design.** Architecture narrative and ADRs consolidate Zakhar's recorded answers and the Google Docs technical proposals. The revised diagrams and verification registers use the same design baseline; partner verification and application tests remain outstanding. See [source precedence](architecture-baseline.md#consolidation-sources-and-precedence).
+**Design-stage architecture.** Partner contracts and application tests remain unverified. See [source precedence](architecture-baseline.md#consolidation-sources-and-precedence).
 
 ## Reading order
 
@@ -47,20 +47,17 @@ The [functional requirements](../requirements/functional-requirements.md) define
 
 ## Geographical expansion assessment
 
-P-SCALE assumes a [single-region pilot](../overview.md#target-businesses-and-planning-scale). China is an example for assessing a future rollout.
+P-SCALE assumes a [single-region pilot](../overview.md#target-businesses-and-planning-scale). Before adding a country (e.g. China), revisit D-01/D-02/D-05/D-08 and P-SCALE.
 
-| Software concern | Consequence to investigate before adding a country | Evidence needed; no decision implied |
-| --- | --- | --- |
-| Language and locale | Separate translatable text and localized menu content; support appropriate date, number, currency, address, and phone formats | Reviewed translations and country-specific task walkthroughs |
-| Restaurant time zones | Represent booking intervals as unambiguous instants with restaurant zone context; show restaurant-local visit times and handle clock changes | Cross-zone booking, midnight, and clock-change tests; exact time model proposed under D-02 |
-| Data governance | Determine applicable privacy, residency, transfer, retention, and access obligations for the planned data flows | Country-specific assessment before choosing storage/processing locations; no legal conclusion or compliance claim is made here |
-| Network and placement | Measure customer/staff-to-system and system-to-provider/POS latency from candidate regions, including mainland China if considered | Regional measurements and failure tests before deciding whether additional infrastructure is justified |
-| Regional payments | Verify currencies, payment methods, provider availability, result verification, and reconciliation semantics | Provider contract tests; retain the PaymentProviderPort boundary |
-| Restaurant integrations | Identify differences in POS availability ownership, bill data, menu formats, and acknowledgement behavior | Adapter/contract tests and a booking-authority agreement for all channels |
-| Capacity and deployment | Recalculate restaurant/customer counts, peak request mix, regional dependencies, rollout and rollback needs | A revised workload envelope and deployment options; no automatic move to microservices or a region per country |
-| Monitoring and recovery | Observe regional latency, errors, delivery failures, payment UNKNOWN/review queues, and cross-region dependencies | Regional dashboards/probes and agreed recovery ownership/targets |
+| Concern | Evidence needed |
+| --- | --- |
+| Locale and time zones | Reviewed translations, localized menus, formats, restaurant-local times, cross-zone/midnight/clock-change tests |
+| Data governance | Country-specific privacy, residency, transfer, retention and access assessment |
+| Network and capacity | Regional latency/failure measurements, workload estimates and deployment/rollback options |
+| Payments and POS | Currency/method availability, verification, reconciliation, adapter tests and all-channel authority contract |
+| Operations | Regional probes, UNKNOWN/review queues, handoff failures and recovery ownership |
 
-Before expanding, revisit D-01, D-02, D-05, D-08, and P-SCALE using the evidence above. Partner availability and software capacity require separate checks.
+No international rollout, regional placement or move to microservices is assumed.
 
 ## Superseded diagrams and maintenance
 
