@@ -1,6 +1,6 @@
 # Tabiora Diagram Assets
 
-Each of the 18 maintained diagrams has an editable source and a matching PNG. Exports were compiled on 4 December 2026 in [the verified render run](https://github.com/AlexToday111/Tabiora/actions/runs/47355975205); their bytes match the reviewed archive. The source remains authoritative for future edits.
+Each of the 19 maintained diagrams has an editable source and a matching PNG. The [December 4 render run](https://github.com/AlexToday111/Tabiora/actions/runs/47355975205) covers the original 18. The final report also includes the [deployment source](deployment/deployment.puml) and [full-size deployment view](deployment/deployment.png).
 
 ## Files
 

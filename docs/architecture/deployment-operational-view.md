@@ -2,6 +2,8 @@
 
 ## Proposed architecture
 
+[Deployment diagram](../../assets/diagrams/deployment/deployment.png) · [Editable source](../../assets/diagrams/deployment/deployment.puml) · [Delivery gates and maintenance responsibilities](../development/delivery-and-maintenance.md).
+
 Use a browser-accessible web tier for the Customer App and Staff Interface. The proposed backend is a **modular monolith** that packages the Application API, use-case modules, and integration adapters in one deployable. Carry forward the proposed Google Docs §6.5/§6.8 topology: HTTPS reverse proxy serving customer/staff web applications, Spring Boot modular backend with two production replicas, PostgreSQL on a private network, transactional outbox and reconciliation/retry job, separate encrypted backup/WAL storage, separate staging/production databases and credentials. PostgreSQL holds local pending requests, authoritative references/snapshots, attempts and recovery records; POS/designated authority owns confirmed booking writes (Q-20). Docker and GitHub Actions are proposed for reproducible packaging and checks. No Redis, message broker or Kubernetes is required for the pilot. Hosting, database failover, exact worker placement and capacity remain unverified; two replicas alone cannot establish 99.5% availability. [Architecture Map](architecture-map.md)
 
 ### Why a modular monolith for the pilot

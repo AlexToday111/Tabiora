@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - docs/final-uml-audit
+      - docs/final-sad-consolidation
     paths:
       - 'assets/diagrams/**'
       - '.github/workflows/render-uml.yml'

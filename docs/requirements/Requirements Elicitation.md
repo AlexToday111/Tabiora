@@ -5,7 +5,7 @@
 - **Duplicates / near-duplicates:** Q-01 and Q-13 are related but not duplicates: Q-01 is the first-release problem, Q-13 is first-release capability scope. Q-02 and Q-15 are related but distinct: target restaurant type vs supported operations. Q-19 and Q-32 overlap on payment/refund services; Q-19 must be split and Q-32 kept as refund policy. Q-24–Q-25 and Q-26–Q-27 are parallel reservation/order modification questions, not duplicates.
 - **Compound questions to split:** Q-15, Q-18, Q-19, Q-33, Q-37, Q-38, Q-45.
 - **Premature solution imposition to rephrase:** Q-17 should not presuppose a “separate management interface”; Q-20 should ask about authoritative coordination, not force a named system owner; Q-36 should ask what evidence is acceptable, not “how the system establishes” presence.
-- **Status rule:** keep **Open** unless a real answer is recorded with owner, date, rationale, and affected references.
+- **Status:** the answer cells preserve the business baseline recorded in d53d583 and d5550f5. The role column identifies the intended respondent. Approval of a partner contract or deployment requires separate evidence in the [decision register](open-questions.md).
 
 ## Business goals
 
