@@ -22,6 +22,10 @@ Compared all 20 Google Docs tabs, the 23-page course presentation, the full repo
 - Q-15a–c and Q-18 record restaurant operations and basic reporting. The context view now separates those requirements from open partner contracts.
 - The full FR acceptance catalogue and mock scripts each have a single maintained definition. Historical lab references point to the recoverable source where appropriate.
 
+## Delivered and verified
+
+The [final report](https://docs.google.com/document/d/1uYLRcOJxa0YR9Lsh4C2f--5P2zQ14fUCAJ1MeqVXjpA/edit) retains the university cover, Team 7 attribution and all 20 tabs. The Google-rendered PDF is 30 pages, down from 60. Six figures cover all four views; 15 additional maintained diagrams remain in the repository. The compact sequence figures preserve the decisive branches and link to engineering detail. The report links to technical revision f5f92f0. See the [criterion-by-criterion assessment](professor-compliance.md) for the Moodle access-verification limitation. All application checks are planned.
+
 ## Outstanding evidence
 
 Partner acknowledgement, payment/refund APIs, grants, support coverage, percentile/workload definitions, hosting, restore rehearsal and commercial approval date remain open. See [decisions](../requirements/open-questions.md) and [planned verification](../development/implementation-testing.md). [Original report backup](https://docs.google.com/document/d/1gAjeuIPnpEcRBJWDaxl3SR3BVotQMmHfQbZ6uFF3aG0/edit).
