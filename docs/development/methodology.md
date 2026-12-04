@@ -57,27 +57,7 @@ The requirements meeting is a time-boxed part of refinement, not a separate deve
 
 ## Mock / Simulated Process Records
 
-The records below show how the team would document a requirements discussion and the feedback from a Sprint Review. They are illustrative examples for the proposed process.
-
-### Mock requirements meeting — illustrative 29 October 2026, Day 2 of a mid-semester Sprint
-
-| Field | Simulated record |
-| --- | --- |
-| Duration and roles | 75 minutes; four developers (one acting as Product Owner and Scrum Master and one QA engineer), restaurant manager representative, and customer representative. |
-| Goal and source | Refine UC-02/UC-03, FR-005/FR-007–FR-009 and NFR-004 for a floor-plan booking and checkout prototype. |
-| Questions asked | Which system owns table availability across walk-ins and online bookings (Q-20/D-02)? When can a visit be cancelled (Q-28/D-03)? How long may an unpaid draft remain (Q-29/D-04)? What confirms restaurant receipt (Q-23/D-06)? |
-| Simulated outcome | Team drafts separate `CONFLICT`, `INVALID`, and `SOURCE_UNAVAILABLE` booking examples and a payment-timeout example. No partner or stakeholder answer is claimed. |
-| Follow-up and evidence | Owner of D-02/D-03/D-04/D-06 must obtain decisions; the developer responsible for testing drafts concurrent-booking and timeout cases; developers prepare a labelled mock authority/provider interaction. Record the question log and revised acceptance cases before Sprint Review. |
-
-### Mock Sprint Review — illustrative 10 November 2026, Day 10 of the same mid-semester Sprint
-
-| Field | Simulated record |
-| --- | --- |
-| Duration and roles | 60 minutes; team and available product, restaurant staff, and customer representatives. |
-| Demonstration | Walk through restaurant search, table selection and a simulated concurrent booking; show checkout with a provider timeout and a separate restaurant-delivery status. All integrations are explicitly labelled as mocks. |
-| Simulated observation | The scripted conflict path shows one `CONFIRMED` booking and one `CONFLICT`; the timeout path shows `UNKNOWN` and no paid confirmation. This describes the intended review script, not an observed test run. |
-| Open decisions | Booking authority across all channels (D-02), checkout expiry/review owner (D-04), POS acknowledgement (D-06), and numerical targets (D-08) stay open. No production readiness is inferred. |
-| Backlog update | Split the candidate booking item into availability UI, atomic `BookingAuthority` contract, conflict/error presentation, and concurrency test tasks. Split payment into attempt persistence, verified-result handling, same-reference reconciliation, and timeout/duplicate tests. Product ordering and acceptance remain pending. |
+[MR-01 and MR-02](../requirements/project-evidence.md#mock-records) preserve the October refinement and November Sprint Review scripts. They illustrate the method. December business answers are recorded separately in the [elicitation register](../requirements/Requirements%20Elicitation.md).
 
 ## From prototype evidence to implementation work
 

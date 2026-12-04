@@ -59,7 +59,7 @@ The named owner is accountable for the risk. Zakhar reviews all entries each Spr
 | Payment after timeout with UNKNOWN outcome, late callback, or duplicates (D-04) | RISK-002 |
 | POS unavailable, message not delivered/acknowledged (D-06) | RISK-003 |
 | Staff accesses another restaurant’s data (P-STAFF / NFR-006) | RISK-004 |
-| Undefined NFR, unconfirmed workload and SLA (D-08) | RISK-005 |
+| Missed recorded NFRs, unverified test conditions or partner SLA (D-08) | RISK-005 |
 | External API change, regression coverage, partner unavailable for integration checks | RISK-006 |
 | Team/project: deadlines, unconfirmed requirements dependency, diagram staleness | RISK-007 (timeline/requirements dependency), RISK-008 (diagram staleness) |
 | Additional domain risks surfaced from the recorded reliability checks | RISK-009 (waiter-call delivery/acknowledgement), RISK-010 (content ownership/freshness), RISK-011 (data loss/recovery, proposed) |

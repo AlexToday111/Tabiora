@@ -24,37 +24,7 @@ Q-25/Q-27 establish a two-hour threshold before arrival with restaurant approval
 
 ## Interpretation and verification
 
-These checks define observable outcomes for the recorded baseline. Unagreed parameters remain TBD.
-
-| Requirement | Observable acceptance check |
-| --- | --- |
-| FR-001 | A search returns matching restaurant records, an empty result, or an explicit failure; an empty list is distinguishable from a failed request. |
-| FR-002 | All displayed matches satisfy selected dish, price, distance, cuisine, dietary options, rating, opening hours and requested date/time availability filters (Q-14). Units and combination semantics TBD. |
-| FR-003 | Display selected restaurant information. Managers maintain non-POS-owned information; POS-owned menu/prices are synchronized (Q-21). Mandatory display fields TBD. |
-| FR-004 | Anonymous users may view floor plan and table availability for a selected interval, not individual reservation records (Q-33c project clarification). Stale or unavailable data must not be presented as confirmed availability. |
-| FR-005 | Authenticated customer submits restaurant, table, time interval and party size. Automatic POS or manual manager confirmation uses one authoritative POS/designated reservation system (Q-15a/Q-20). Distinguish pending, confirmed, rejected, invalid and conflict outcomes. At most one overlapping booking confirms. |
-| FR-006 | Show selected restaurant menu and distinguish unavailable data/dishes. Synchronize POS-owned menu/prices; managers maintain non-POS-owned information (Q-21). |
-| FR-007 | Authenticated customer creates a pre-order with selected dishes, quantities and ready time. Display matches selection. Release 1 allows eligible accepted orders without online payment (Q-12/Q-13); no Payment is fabricated. One pre-order per reservation remains a P-PAY proposal. |
-| FR-008 | Initiate supported prepayment and display verified/pending outcome (Q-19a/c). Card/wallet availability depends on provider. Reconcile unknown attempts before another charge (Q-48). Apply eligible refunds according to Q-31/Q-32 without overwriting original payment success. |
-| FR-009 | Confirmed data reaches intended restaurant; failed handoff is separately flagged for staff verification, manual synchronization/acknowledgement and affected customer updates (Q-23). Transport and retry limits TBD. |
-| FR-010 | Create a call only for a verified active visit: restaurant/table QR code or staff manual verification (Q-36). Distinguish routing acceptance, delivery and acknowledgement. |
-| FR-011 | Display synchronized POS bill; initiate supported payment only for verified active visit (Q-19b/Q-22/Q-36) and current bill reference/version/amount. Reject stale bills; verified payment and POS settlement acknowledgement are distinct. Managers approve adjustments; Tabiora does not independently modify POS bill. Split payments and reconciliation contract TBD. |
-| FR-012 | Authorized staff view, confirm/reject, modify, reassign or cancel reservations and manage permitted availability/occupancy actions (Q-15a/c/Q-33a). Check active restaurant membership and explicit Permission. Overrides cannot bypass atomic overlap invariant. |
-| FR-013 | Authorized staff view/confirm pre-orders, report unavailable dishes, track preparation/readiness and perform permitted modification/cancellation and refund actions (Q-15b/Q-33b). Paid adjustments and exact preparation states TBD. |
-| FR-014 | Notify manager first; re-notify manager if unanswered (Q-34/Q-35). Keep pending call visible and update customer when accepted. Distinguish dispatch, receipt and human acknowledgement; NFR-002 delivery target applies. |
-| FR-015 | Current occupancy is displayed for the selected restaurant with a defined observation time. Formula and authoritative data are TBD. |
-| FR-016 | Essential menu text, prices, ingredients, allergens and dietary labels remain available on slow connections; progressive compressed images and optional multimedia with simplified text fallback (Q-46). Thresholds TBD. |
-| FR-017 | Record relevant activity and history for correct customer; retain only as necessary for business purposes/legal obligations; access restricted to authorized managers (Q-47). Event list and retention schedule TBD. |
-| FR-018 | Profile reflects intended customer's activity; retain until consent withdrawal/deletion request subject to legal obligations (Q-47). Consent mechanism and empty-history behavior TBD. |
-| FR-019 | Recommendations identify restaurants/dishes and use the intended customer's preferences. Evaluation criteria and fallback without a profile are TBD; recommendation quality is not established by drawing a class. |
-| FR-020 | Permit date/time, party size and special-request changes subject to availability; changing restaurant requires cancellation/new booking (Q-24). At least two hours before original arrival, eligible changes may commit through authority; later changes require restaurant approval (Q-25). Preserve original on conflict/rejection. |
-| FR-021 | Permit dish, quantity and dietary-request changes while preparation has not started and items are available (Q-26). Less than two hours before arrival requires staff approval (Q-27). Paid amount adjustments TBD. |
-| FR-022 | Average occupancy corresponds to the selected weekday and an agreed sampling period/formula; these remain TBD. |
-| FR-023 | Advice is presented during dish selection if this capability is selected. Advice source and validation criteria remain TBD. |
-| FR-024 | If selected, additional dishes during active visit are sent to staff for confirmation/preparation; status visible and charges added to existing bill (Q-38). Could Have retained. |
-| FR-025 | If selected, favorite restaurants/dishes are associated with the intended customer and remain retrievable. Persistence and removal rules are TBD. |
-| FR-026 | If selected, post-visit ratings use 1–5 stars with optional review; restaurant responses and moderation (Q-37b). Moderation policy TBD. |
-| FR-027 | The initial-release staff interface and permissions provide no customer blacklist management. |
+The [canonical register](Requirements.md#table-1--functional-requirements-fr) defines observable acceptance for FR-001–027. The [requirement crosswalk](requirement-traceability.md) connects each to its design, release allocation and planned test. Lifecycle and authorization details follow below.
 
 ## Proposed lifecycle model
 

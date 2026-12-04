@@ -49,7 +49,7 @@ Status legend:
 | FR-022 | System could display average restaurant occupancy for the selected day of the week. | Could | Helps customer planning beyond current occupancy. | Average occupancy corresponds to selected weekday and an agreed sampling period/formula; these remain TBD (D-09). **Partial.** |
 | FR-023 | System could provide customers with advice when choosing dishes. | Could | Improves selection experience. | Advice presented during dish selection if capability selected. Advice source and validation criteria TBD (D-09). **Partial.** |
 | FR-024 | Customers could order additional dishes through the application while seated in the restaurant. | Could | Extends in-visit experience. | If selected, additional dishes during active visit are sent to staff for confirmation/preparation; status visible and charges added to existing bill (Q-38). Could Have retained. **Recorded / design details partial.** |
-| FR-025 | Customers could add restaurants or dishes to favorites. | Could | Supports repeat visits. | Favorites associated with intended customer and remain retrievable. Persistence and removal rules TBD (D-09/Q-37). **Partial.** |
+| FR-025 | Customers can save restaurant or dish favorites. | Could | Supports repeat visits. | Q-37a: add, view and remove favorites at any time. Associate them with the customer account and synchronize across devices. Storage and synchronization mechanism remain open (D-09). **Recorded / design details partial.** |
 | FR-026 | Customers could like, dislike, or rate restaurants and dishes. | Could | Feedback channel. | If selected, post-visit ratings use 1–5 stars with optional review; restaurant responses and moderation (Q-37b). Moderation policy TBD. **Recorded / design details partial.** |
 
 ### Won't Have

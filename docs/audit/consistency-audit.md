@@ -16,6 +16,12 @@ Compared all 20 Google Docs tabs, the 23-page course presentation, the full repo
 | Optional changes are Should while cancellation/confirmation are essential | Q-24–30, FR-005/020/021 | Separate basic cancellation from change workflows. Exactly two hours is eligible subject to availability/preparation; later changes require restaurant approval. Restaurant change requires cancellation/rebooking. |
 | Refund, payment and delivery statuses can be conflated across historical diagrams | Q-19/23/29/31/32/48, ADR-002 | Preserve verified success, separate Refund, reconcile UNKNOWN before new charge, acknowledge restaurant delivery independently. |
 
+## Additional reconciliations
+
+- Q-37a explicitly permits removing favorites and requires account-based cross-device synchronization. FR-025 previously left removal unspecified. Its canonical acceptance now preserves the recorded answer; the storage mechanism remains open.
+- Q-15a–c and Q-18 record restaurant operations and basic reporting. The context view now separates those requirements from open partner contracts.
+- The full FR acceptance catalogue and mock scripts each have a single maintained definition. Historical lab references point to the recoverable source where appropriate.
+
 ## Outstanding evidence
 
 Partner acknowledgement, payment/refund APIs, grants, support coverage, percentile/workload definitions, hosting, restore rehearsal and commercial approval date remain open. See [decisions](../requirements/open-questions.md) and [planned verification](../development/implementation-testing.md). [Original report backup](https://docs.google.com/document/d/1gAjeuIPnpEcRBJWDaxl3SR3BVotQMmHfQbZ6uFF3aG0/edit).
