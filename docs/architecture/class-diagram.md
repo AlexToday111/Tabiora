@@ -1,6 +1,6 @@
 # Class Models
 
-**Proposed logical models (domain revision).** The six project design choices recorded on 2026-12-04 are incorporated below; this does not assert independent stakeholder approval. The PlantUML sources use the unified Manager model; existing PNGs show the previous baseline until regenerated. The model and interaction sources have been aligned with the selected requirements. Rendered export and visual review remain outstanding. See the [lifecycle model](../requirements/functional-requirements.md#proposed-lifecycle-model) for state definitions.
+**Proposed logical models (domain revision).** The six project design choices recorded on 2026-12-04 are incorporated below; this does not assert independent stakeholder approval. PlantUML sources and their compiled PNGs use the revised Manager and payment models. The sources express logical contracts, not implemented classes or a proven runtime. See the [lifecycle model](../requirements/functional-requirements.md#proposed-lifecycle-model) for state definitions.
 
 ## How the top-down design was derived
 
@@ -66,7 +66,7 @@ Identifier and DateTime are logical types. Protocol and error formats remain TBD
 | Result | Meaning |
 | --- | --- |
 | AvailabilityResult | Table available or unavailable, `INVALID` input, or `SOURCE_UNAVAILABLE` when the authoritative preview cannot be obtained. |
-| BookingResult | `PENDING_CONFIRMATION` with a request reference, `CONFIRMED` with an authoritative reservation reference, `REJECTED` (manager denial), `CONFLICT`, `INVALID`, or `SOURCE_UNAVAILABLE`. See [ADR-001](adr/adr-001-authoritative-booking.md). |
+| BookingResult | Service-level results include `PENDING_CONFIRMATION` (request reference) and `REJECTED` (authorized manager denial). Authority create/change results are `CONFIRMED` (authoritative reference), `CONFLICT`, `INVALID`, or `SOURCE_UNAVAILABLE`; an unknown cancellation is reconciled, not locally confirmed. See [ADR-001](adr/adr-001-authoritative-booking.md). |
 | ProviderResult | Verified success, verified rejection, or no verified terminal result. |
 | DeliveryResult | Recipient acknowledgement or receipt, or failure to establish it. |
 | FulfilmentDecision | `PAID` when eligible, `REVIEW_REQUIRED` when ineligible after verified success. |

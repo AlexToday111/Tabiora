@@ -10,7 +10,7 @@ FR-004/FR-005 require availability and timed reservations. A preview can go stal
 
 ## Decision
 
-Use one coordinated `BookingAuthority` for every channel that can commit a reservation for the same restaurant and table. `checkAvailability` provides an advisory preview. `createIfAvailable` checks conflicts and creates the reservation as one atomic operation. `changeIfAvailable` revalidates the proposed interval and changes the existing booking atomically. Use a stable request ID and authoritative lookup after an ambiguous response; a repeated request must not create another booking.
+Use one coordinated `BookingAuthority` for every channel that can commit a reservation for the same restaurant and table. `checkAvailability` provides an advisory preview. `createIfAvailable` checks conflicts and creates the reservation as one atomic operation. `changeIfAvailable` revalidates the proposed interval and changes the existing booking atomically. Cancellation uses the authority's cancelIfPermitted operation; only verified cancellation changes local reservation status. Use a stable request ID and authoritative lookup after an ambiguous create, change or cancellation response; a repeated request must not create another booking.
 
 | Result | Meaning |
 | --- | --- |
@@ -22,6 +22,8 @@ Use one coordinated `BookingAuthority` for every channel that can commit a reser
 | `SOURCE_UNAVAILABLE` | Tabiora cannot obtain an authoritative booking result. The operation may have committed if the reply was lost. Confirmation requires authoritative evidence. |
 
 An authoritative preview may report table unavailability. Missing catalogue data follows UC-01.
+
+The authority returns CONFIRMED, CONFLICT, INVALID or SOURCE_UNAVAILABLE for create/change. PENDING_CONFIRMATION and REJECTED are BookingService outcomes for the local manual approval workflow, not additional authority responses.
 
 ### Authority and confirmation are separate
 

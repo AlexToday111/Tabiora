@@ -1,6 +1,6 @@
 # Implementation and Testing Plan
 
-**Status: proposed design-stage plan.** Tabiora has no implemented application, CI/CD, staging evidence, partner contracts, or production environment in this repository. This plan describes work and release conditions; it does not claim that the listed tools, tests, targets, or deployments are already in use. It follows the [architecture baseline](../architecture/architecture-baseline.md), [functional requirements](../requirements/functional-requirements.md), [non-functional requirements](../requirements/non-functional-requirements.md), and [open decisions](../requirements/open-questions.md).
+**Status: proposed design-stage plan.** Tabiora has no implemented application, application CI/CD pipeline, staging evidence, verified partner contracts or production environment in this repository. A documentation-only workflow compiles and exports UML. This plan describes work and release conditions; it does not claim that the listed tools, tests, targets, or deployments are already in use. It follows the [architecture baseline](../architecture/architecture-baseline.md), [functional requirements](../requirements/functional-requirements.md), [non-functional requirements](../requirements/non-functional-requirements.md), and [open decisions](../requirements/open-questions.md).
 
 
 ## Implementation Plan
@@ -13,13 +13,13 @@ These are **logical components**. The [proposed deployment view](../architecture
 | --- | --- | --- | --- | --- |
 | Customer App | Search and filter restaurants, show floor plan/menu, book a table, prepare a pre-order, pay, call a waiter, and initiate the separate bill-payment flow | Application API; approved mobile browsers | Show conflict, unknown payment, and delivery states honestly; FR-001–FR-011 | Mobile task results and end-to-end traces |
 | Staff Interface | Show restaurant-scoped reservations, pre-orders, and waiter calls | Application API; staff identity and membership | Single Manager with restaurant-scoped Permission; no cross-restaurant data | Permission and tenant-access tests |
-| Application API and access control | Validate request context and enforce customer/staff scope | Core modules; identity mechanism TBD | Recheck restaurant membership on each staff operation; NFR-006 | Unauthorized and cross-restaurant denial traces |
+| Application API and access control | Validate request context and enforce customer/staff scope | Core modules; identity mechanism TBD | Recheck active Manager membership and required Permission on each staff operation; NFR-006 | Unauthorized and cross-restaurant denial traces |
 | Discovery and content module | Query restaurant records, menus, floor plans, filters, and availability preview | Data source/content owner D-10; BookingAuthority for authoritative result | Preview is advisory, not a booking commit; FR-001–FR-004/FR-006 | Search/filter and missing-data cases |
 | Booking module and `BookingAuthority` port | Validate interval/capacity and coordinate atomic create-if-available | POS/designated authority (Q-20); local simulation only unless designated | One confirmed booking for overlapping requests across participating channels; FR-005/NFR-004 | Concurrent and authority-failure cases |
 | Pre-order and payment coordinator | Maintain draft/attempt lifecycle, verify provider outcomes, reconcile `UNKNOWN`, and keep bill payment separate | Payment Provider adapter; booking eligibility; quote source D-05 | Never infer success from initiation or timeout; P-PAY proposed | Timeout, duplicate, late-result, cancellation-race cases |
 | Restaurant handoff adapter | Send confirmed bookings and eligible CONFIRMED_UNPAID or PAID pre-orders; track `PENDING`/`DELIVERED`/`FAILED` separately | Restaurant/POS contract D-02/D-06 | Preserve business reference on recovery; acknowledgement defines `DELIVERED` | Outage, retry, duplicate and acknowledgement cases |
 | Waiter-call module and notifier | Store call state, dispatch to staff endpoint, distinguish receipt from human acknowledgement | Visit-context and routing decisions D-07; staff endpoint | P-CALL proposed; FR-010/FR-014/NFR-002 | Delivery-failure and authorized-acknowledgement cases |
-| Data store and recovery task | Persist Tabiora-owned records, correlation references, and pending recovery work | Database engine, topology and backup policy TBD | Store local pending requests and external references; transactional outbox; confirmed writes belong to authority | Migration, restore and reconciliation rehearsal |
+| Data store and recovery task | Persist Tabiora-owned records, correlation references, and pending recovery work | Proposed PostgreSQL, private network and backup/WAL policy; hosting, retention and restore evidence open | Store local pending requests and external references; transactional outbox; confirmed writes belong to authority | Migration, restore and reconciliation rehearsal |
 
 Optional profile, recommendation, and occupancy capabilities retain their FR-015–FR-026 priorities; they do not block the initial Must Have workflows unless the release scope changes under D-01.
 
@@ -28,14 +28,14 @@ Optional profile, recommendation, and occupancy capabilities retain their FR-015
 1. **Foundation:** agree the authority, identity, provider, POS, and data contracts; choose a stack; create versioned schema, adapter interfaces, secret handling, and an executable build. Record contract gaps under D-02/D-04–D-07.
 2. **Booking increment:** implement discovery, floor-plan preview, booking validation and atomic authority result; exercise `INVALID`, `CONFLICT`, and `SOURCE_UNAVAILABLE` before exposing `CONFIRMED`.
 3. **Pre-order/payment increment:** implement draft and quote rules, payment attempt registration, verified callbacks/query, `UNKNOWN` reconciliation, and independent restaurant handoff. Implement FR-011 bill payment as its own workflow after D-05 defines its source and settlement rules.
-4. **Restaurant-service increment:** implement restaurant-scoped staff access, waiter-call dispatch, endpoint receipt, acknowledgement, and resolution under an approved role/routing policy.
+4. **Restaurant-service increment:** implement restaurant-scoped staff access, waiter-call dispatch, endpoint receipt, acknowledgement, and resolution under the Manager permission and routing policy.
 5. **Hardening:** add test evidence, mobile checks, migration/restore rehearsals, security review, operational signals, and agreed release gates before production approval.
 
 **Candidate tooling:** GitHub for source/review; GitHub Actions for CI; Docker for reproducible packaging; Spring Boot with JUnit, Mockito, and Spring Boot Test if Java is selected; Playwright for browser journeys; Bruno or Postman for API scenarios; JMeter for load measurements; a coverage reporter and static analyzer compatible with the chosen language.
 
 ## Deployment Workflow
 
-This is the **repeatable per-change process** proposed for both ordinary changes and a controlled release. The actual CI/CD pipeline remains to be implemented.
+This is the **repeatable per-change process** proposed for both ordinary changes and a controlled release. The application CI/CD pipeline remains to be implemented.
 
 | Step | Evidence and stop condition |
 | --- | --- |
@@ -56,7 +56,7 @@ This is the **first real-user release after a milestone**, separate from the rep
 | Target and topology | Name the pilot restaurants, region, target environment, network boundaries, browser-facing tier, one backend deployable, data store, and recovery-task placement. Confirm whether booking authority is local or Restaurant/POS (D-01/D-02). |
 | Partner readiness | Confirm Payment Provider and Restaurant/POS contracts, signed sandbox/production credentials, callback authenticity, idempotency/acknowledgement semantics, test references, and a support contact (D-02/D-04–D-06). Disable an integration whose contract is not verified. |
 | Configuration and secrets | Keep production credentials outside source/images, provide runtime access only to needed components, verify encrypted customer/staff/partner transport, and document rotation and restaurant-specific configuration (NFR-005). |
-| Data and migration | Inventory Tabiora-owned records and external references; take a verified backup; rehearse schema migration and restore with representative staging data; choose compatibility window, rollback versus forward repair, retention, RPO and RTO. Values remain TBD. |
+| Data and migration | Inventory Tabiora-owned records and external references; take a verified backup; rehearse schema migration and restore with representative staging data; choose compatibility window, rollback versus forward repair and retention; evaluate proposed RPO 15 minutes and RTO 2 hours. |
 | Rollout and ownership | Assign product approver, technical release owner, tester, on-call/restaurant escalation route, release window and go/no-go record. Start with a limited pilot and explicitly decide expansion after observed checks. |
 | Verification after switch | Exercise one search, booking, pre-order payment, restaurant handoff, waiter call, and separate bill-payment flow where enabled. Check correct records, external acknowledgement, truthful visible status, logs and alerting. Never use a real charge as an unapproved smoke test. |
 | Incident response | Stop affected capability if double booking, false payment success, duplicate charge, unauthorized access, or lost confirmed handoff appears. Preserve references, reconcile external outcomes, restore/repair local state, notify owners, and record restart approval. |

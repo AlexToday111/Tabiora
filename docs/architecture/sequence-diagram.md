@@ -1,10 +1,10 @@
 # Sequence Diagrams
 
-**Proposed interactions** for booking, checkout, prepayment, bill payment and waiter calls. PNGs remain previous-revision exports until regenerated and reviewed.
+**Proposed interactions** for booking, checkout, prepayment, bill payment and waiter calls.
 
 ## Design assumptions
 
-The [baseline](architecture-baseline.md) defines invariants. See the [proposed lifecycle model](../requirements/functional-requirements.md#proposed-lifecycle-model) for states and the [permission matrix](../requirements/functional-requirements.md#proposed-staff-permissions) for Manager permissions. Existing PNGs are stale until regeneration.
+The [baseline](architecture-baseline.md) defines invariants. See the [proposed lifecycle model](../requirements/functional-requirements.md#proposed-lifecycle-model) for states and the [permission matrix](../requirements/functional-requirements.md#proposed-staff-permissions) for Manager permissions.
 
 ## Table reservation
 
@@ -63,9 +63,11 @@ Callbacks and reconciliation use the same eligibility checks. If payment success
 
 ## Separate restaurant bill payment
 
-[PlantUML source](../../assets/diagrams/bill-payment-sequence/bill-payment-sequence.puml) · [UC-06](../requirements/use-cases.md#uc-06--pay-the-restaurant-bill)
+![Separate bill-payment sequence](../../assets/diagrams/bill-payment-sequence/bill-payment-sequence.png)
 
-**Traceability:** FR-011, Q-22/Q-36, NFR-006/NFR-008, ADR-002, TC-BILL-01. Verify an active visit and customer scope before reading the POS bill. Read the authoritative bill version and remaining amount again before initiation. Reject a stale amount, wrong visit or unresolved/previously successful settlement attempt. Persist the verified financial result once and reconcile POS acknowledgement with the same attempt reference. A successful pre-order payment does not automatically settle the bill. Exact POS version/settlement contract remains a partner gate. The source is available; its first PNG export is pending.
+[PNG](../../assets/diagrams/bill-payment-sequence/bill-payment-sequence.png) · [PlantUML source](../../assets/diagrams/bill-payment-sequence/bill-payment-sequence.puml) · [UC-06](../requirements/use-cases.md#uc-06--pay-the-restaurant-bill)
+
+**Traceability:** FR-011, Q-22/Q-36, NFR-006/NFR-008, ADR-002, TC-BILL-01. Verify an active visit and customer scope before reading the POS bill. Read the authoritative bill version and remaining amount again before initiation. Reject a stale amount, wrong visit or unresolved/previously successful settlement attempt. Persist the verified financial result once and reconcile POS acknowledgement with the same attempt reference. A successful pre-order payment does not automatically settle the bill. Exact POS version/settlement contract remains a partner gate.
 
 ## Waiter call
 
@@ -82,7 +84,7 @@ CallService routes through StaffNotifier. Endpoint receipt gives `NOTIFIED`. A M
 - [PreOrder](../../assets/diagrams/state-preorder/state-preorder.drawio): checkout and financial eligibility only. EXPIRED is restartable under the stated guard; preparation and paid-order adjustment remain separate business rules.
 - [Payment](../../assets/diagrams/state-payment/state-payment.drawio): durable attempt registration, verified terminal outcomes, same-reference reconciliation. The attempt targets either a pre-order or a POS bill.
 - [WaiterCall](../../assets/diagrams/state-waiter-call/state-waiter-call.drawio): endpoint receipt, repeated Manager notification, atomic acknowledgement and authorized resolution.
-- [Refund](../../assets/diagrams/state-refund/state-refund.puml): proposed independent financial lifecycle; reserve balance before provider initiation, preserve UNKNOWN and reconcile by the same reference. Original Payment status is immutable.
+- [Refund](../../assets/diagrams/state-refund/state-refund.png) ([source](../../assets/diagrams/state-refund/state-refund.puml)): proposed independent financial lifecycle; reserve balance before provider initiation, preserve UNKNOWN and reconcile by the same reference. Original Payment status is immutable.
 
 ## Consistency and source coverage
 

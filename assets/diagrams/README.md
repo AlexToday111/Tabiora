@@ -1,6 +1,6 @@
 # Tabiora Diagram Assets
 
-Each maintained diagram has one directory and editable source; generated PNGs use matching lowercase kebab-case names. New bill and Refund sources await first export. Sources revised for unified Manager; PNG exports remain stale until rendered and visually verified.
+Each of the 18 maintained diagrams has an editable source and a matching PNG. Exports were compiled on 4 December 2026 in [the verified render run](https://github.com/AlexToday111/Tabiora/actions/runs/47355975205); their bytes match the reviewed archive. The source remains authoritative for future edits.
 
 ## Files
 
@@ -18,18 +18,18 @@ Each maintained diagram has one directory and editable source; generated PNGs us
 | General use cases | [puml](use-case-general/use-case-general.puml) | [PNG](use-case-general/use-case-general.png) |
 | Manager use cases | [puml](use-case-manager/use-case-manager.puml) | [PNG](use-case-manager/use-case-manager.png) |
 | Manager service-call focus (legacy path) | [puml](use-case-waiter/use-case-waiter.puml) | [PNG](use-case-waiter/use-case-waiter.png) |
-| Separate restaurant bill payment | [puml](bill-payment-sequence/bill-payment-sequence.puml) | Pending export |
+| Separate restaurant bill payment | [puml](bill-payment-sequence/bill-payment-sequence.puml) | [PNG](bill-payment-sequence/bill-payment-sequence.png) |
 | Waiter-call sequence | [puml](waiter-call-sequence/waiter-call-sequence.puml) | [PNG](waiter-call-sequence/waiter-call-sequence.png) |
 
 ### State diagrams
 
-Standalone editable views from Lab 8.
+Standalone editable views from Lab 8, including the later Refund lifecycle.
 
 | State machine | Editable source | PNG |
 | --- | --- | --- |
 | Payment | [drawio](state-payment/state-payment.drawio) | [PNG](state-payment/state-payment.png) |
 | PreOrder | [drawio](state-preorder/state-preorder.drawio) | [PNG](state-preorder/state-preorder.png) |
-| Refund | [puml](state-refund/state-refund.puml) | Pending export |
+| Refund | [puml](state-refund/state-refund.puml) | [PNG](state-refund/state-refund.png) |
 | WaiterCall | [drawio](state-waiter-call/state-waiter-call.drawio) | [PNG](state-waiter-call/state-waiter-call.png) |
 
 ## Rendering
@@ -37,10 +37,10 @@ Standalone editable views from Lab 8.
 The read-only `Render UML diagrams` GitHub Actions workflow pins PlantUML and draw.io versions, verifies downloaded hashes, validates draw.io cell references, compiles PlantUML and exports PNGs into a `tabiora-uml-png` artifact. It does not modify or push files. Download and visually inspect the artifact, then replace the matching PNGs under `assets/diagrams/` in a reviewed commit. A successful export is not proof of correct diagram semantics.
 
 - **draw.io.** Open the source and export PNG at 300% with a white background and a small border. Fit the export to the diagram content.
-- **PlantUML.** Use PlantUML 1.2025.2. It saves the PNG next to the specified source. Use-case and class sources use built-in Smetana or ELK layouts.
+- **PlantUML.** Use PlantUML 1.2025.4. It saves the PNG next to the specified source. Use-case and class sources use built-in Smetana or ELK layouts. draw.io desktop version 31.4.4 matches the workflow.
 
 ```powershell
-$plantUmlJar = 'C:/path/to/plantuml-1.2025.2.jar'
+$plantUmlJar = 'C:/path/to/plantuml-1.2025.4.jar'
 $diagram = 'assets/diagrams/booking-sequence/booking-sequence.puml'
 java -jar $plantUmlJar -charset UTF-8 -checkonly $diagram
 java -jar $plantUmlJar -charset UTF-8 -tpng -Sdpi=180 $diagram

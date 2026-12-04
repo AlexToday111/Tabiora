@@ -1,6 +1,6 @@
 # Use Cases
 
-**Design specification.** Priorities follow the [functional requirements](functional-requirements.md). Policies follow the [proposal register](open-questions.md#proposal-register). NFR-006 requires authenticated, authorized management access. See the [permission matrix](functional-requirements.md#proposed-staff-permissions) for restaurant-scoped Manager permissions. PNG exports remain previous-revision assets until regenerated.
+**Design specification.** Priorities follow the [functional requirements](functional-requirements.md). Policies follow the [proposal register](open-questions.md#proposal-register). NFR-006 requires authenticated, authorized management access. See the [permission matrix](functional-requirements.md#proposed-staff-permissions) for restaurant-scoped Manager permissions.
 
 ## General use-case diagram
 
@@ -20,7 +20,7 @@ This focused view covers discovery and booking. The availability preview is advi
 
 ## Manager service-call use-case diagram
 
-![Manager service-call use cases (previous export)](../../assets/diagrams/use-case-waiter/use-case-waiter.png)
+![Manager service-call use cases](../../assets/diagrams/use-case-waiter/use-case-waiter.png)
 
 [Full-size PNG](../../assets/diagrams/use-case-waiter/use-case-waiter.png) · [PlantUML source](../../assets/diagrams/use-case-waiter/use-case-waiter.puml)
 
@@ -72,7 +72,7 @@ Flows name the proposals they use. Open targets, deadlines, and business rules r
 | Preconditions | P-PAY proposes an owned CONFIRMED reservation, available menu/pricing data and finite checkout validity. No payment attempt exists at draft creation. |
 | Trigger | Customer selects dishes and a ready time for the visit. |
 | Main flow | 1. Create DRAFT. 2. Add dishes/quantities. 3. Validate items and quote amount/currency. 4. Customer confirms: if online payment is not required, validate acceptance, record CONFIRMED_UNPAID and hand off without a Payment. Otherwise confirm before the checkout deadline. 5. Recheck eligibility and record INITIATED plus AWAITING_PAYMENT as one logical decision. 6. Verify provider result. 7. If successful and still eligible, record SUCCEEDED/PAID and hand off the paid order. |
-| Alternative flows | Invalid items/quote: correct DRAFT. Explicit cancel before initiation: CANCELLED, no Payment record. Leave before initiation: DRAFT if checkout has not started; otherwise expire at the 30-minute deadline and release the session. Eligible restart reopens the same draft with fresh quote/deadline in the proposed model. Verified rejection: FAILED; eligible order stays AWAITING_PAYMENT. Timeout: UNKNOWN, reconcile, no new attempt. Closing the app after initiation does not cancel payment. Expiry/cancellation while unresolved or verified success after ineligibility: REVIEW_REQUIRED, preserve financial truth, no automatic handoff/rebooking. Duplicate results resume unfinished effects once. Handoff failure retains PAID separately from delivery failure. |
+| Alternative flows | Invalid items/quote: correct DRAFT. Explicit cancel before initiation: CANCELLED, no Payment record. Leave before initiation: DRAFT if checkout has not started; otherwise expire at the 30-minute deadline and release the session. Eligible restart reopens the same draft with fresh quote/deadline in the proposed model. Verified rejection: FAILED; eligible order stays AWAITING_PAYMENT. Timeout: UNKNOWN, reconcile, no new attempt. Closing the app after initiation does not cancel payment. Expiry/cancellation while unresolved or verified success after ineligibility: REVIEW_REQUIRED, preserve financial truth, no automatic handoff/rebooking. Duplicate results resume unfinished effects once. Handoff pending or failed does not erase PAID or CONFIRMED_UNPAID; retry the same business reference. |
 | Postconditions | The current order/payment state is explicit; cancellation and abandonment are distinct from provider rejection. Reservation stays independent and occupies only its finite booked interval. Checkout deadline and eligible refund/review are recorded; exact restart, retry and partner contracts remain D-03–D-06. |
 | Related requirements | FR-006–FR-009; NFR-005, NFR-008; AC-002, AC-005–AC-006; P-BOOK/P-PAY refinements are proposed. |
 
@@ -85,7 +85,7 @@ Flows name the proposals they use. Open targets, deadlines, and business rules r
 | Actor | Customer and Manager |
 | Preconditions | Customer is in the restaurant; verify active visit by QR code or manual staff fallback (Q-36). Staff access is authorized for that restaurant. Acknowledgement/resolution are P-CALL/P-STAFF proposals. |
 | Trigger | Customer requests waiter assistance. |
-| Main flow | 1. Validate context and create a call reference in CREATED. 2. Route to Manager with RECEIVE_WAITER_CALL in the restaurant. 3. Record endpoint receipt as NOTIFIED. 4. Manager with HANDLE_WAITER_CALL acknowledges the call, becoming the assigned handler; state becomes ACKNOWLEDGED. 5. Manager provides service and records RESOLVED. |
+| Main flow | 1. Validate context and create a call reference in CREATED. 2. Route to Manager with RECEIVE_WAITER_CALL in the restaurant. 3. Record endpoint receipt as NOTIFIED. 4. Manager with active membership and HANDLE_WAITER_CALL atomically claims the NOTIFIED call; state becomes ACKNOWLEDGED. 5. The assigned Manager provides service and records RESOLVED if still authorized. |
 | Alternative flows | Invalid context: reject without creating a call. Notification failure/unknown receipt: retain DELIVERY_FAILED and tell the customer that delivery failed, without claiming a Manager saw it. Repeat notification to Manager under retry policy. Unauthorized or conflicting acknowledgement: reject the mutation and show the current permitted state. No staff response: repeat notification to Manager; show pending, then customer acceptance update (Q-35). Retry timing remains open. |
 | Postconditions | A valid call is retained with its current state and restaurant context. Device receipt, human acknowledgement, and resolution remain distinguishable. |
 | Related requirements | FR-010, FR-014; NFR-002, NFR-006, NFR-008; AC-004 |
@@ -111,7 +111,7 @@ Flows name the proposals they use. Open targets, deadlines, and business rules r
 | Actor | Customer; Payment Provider; Restaurant/POS |
 | Preconditions | Verified active visit (QR or authorized manual fallback); the correct POS bill and authoritative amount can be obtained. The POS owns bill amount; exact adjustment/settlement contract remains D-05. |
 | Trigger | Customer chooses to settle the restaurant bill by phone. |
-| Main flow | 1. Obtain and show the intended bill/amount. 2. Customer selects a supported payment method and confirms. 3. Initiate payment through the proposed provider boundary. 4. Verify the outcome. 5. Show the payment result and reconcile the settlement with the restaurant under the agreed bill contract. |
+| Main flow | 1. Obtain and show the intended bill/amount. 2. Customer selects a supported payment method and confirms. 3. Re-read the authoritative bill version and amount, reject a stale snapshot and register one eligible attempt through the provider boundary. 4. Verify the outcome. 5. Show the verified payment result and track POS settlement acknowledgement separately; retry settlement using the original attempt reference, not a second charge. |
 | Alternative flows | Bill unavailable/changed: do not initiate against an unverified amount. Rejection/unknown outcome: use P-PAY's attempt safeguards; never show a timeout as payment success. Duplicate results: do not settle twice. Partial/split payment, refunds, and bill adjustments remain unspecified. |
 | Postconditions | The customer sees the known payment outcome. A successful pre-order payment is not assumed to settle any later restaurant bill. |
 | Related requirements | FR-011; NFR-005, NFR-008; AC-002, AC-005 |
